@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101318"><meta name="description" content="Life Quest — a real-life personal simulator">
+<link rel="manifest" href="manifest.webmanifest">
+<title>LIFE QUEST</title>
+<style>
+:root{--bg:#101318;--panel:#191f27;--panel2:#202833;--line:#303a47;--gold:#e4b84f;--muted:#9aa7b5;--green:#49c58a;--red:#ef7777;--text:#f3f5f7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#202a35 0,transparent 35%),var(--bg);color:var(--text);font:15px system-ui,Segoe UI,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}.wrap{max-width:1100px;margin:auto;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}.brand{font-weight:900;letter-spacing:3px;font-size:22px}.brand span{color:var(--gold)}.tag{color:var(--muted);font-size:12px}
+nav{display:flex;gap:8px;overflow:auto;padding:5px 0 15px}nav button,.btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 14px;border-radius:10px;white-space:nowrap}nav button.active,.primary{background:var(--gold);color:#171717;border-color:var(--gold);font-weight:800}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.card{background:linear-gradient(145deg,var(--panel),#151a21);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}.stat small,.muted{color:var(--muted)}.stat strong{display:block;font-size:clamp(19px,3vw,27px);margin-top:7px;overflow-wrap:anywhere}.gold{color:var(--gold)}.green{color:var(--green)}.red{color:var(--red)}
+.section{margin-top:16px}.section h2{font-size:17px;margin:0 0 12px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.progress{height:9px;background:#303946;border-radius:20px;overflow:hidden;margin-top:9px}.progress i{display:block;height:100%;background:var(--gold);width:0}
+.list{display:grid;gap:9px}.item{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);padding:12px;border-radius:12px}.item p{margin:4px 0 0;color:var(--muted);font-size:12px}.item button{padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:#151a21;color:var(--text)}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}input,select,textarea{width:100%;padding:11px;background:#11161d;color:var(--text);border:1px solid var(--line);border-radius:9px}textarea{min-height:75px;grid-column:1/-1}form button{grid-column:1/-1}.full{grid-column:1/-1}.hidden{display:none!important}.stars{letter-spacing:3px;color:var(--gold)}.pill{font-size:11px;border:1px solid var(--line);padding:4px 8px;border-radius:30px;color:var(--muted)}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px}
+#login{max-width:400px;margin:12vh auto}.notice{color:var(--muted);font-size:12px;line-height:1.5}.empty{text-align:center;padding:25px;color:var(--muted)}
+@media(max-width:700px){.wrap{padding:14px}.grid{grid-template-columns:repeat(2,1fr)}header{align-items:flex-start}.brand{font-size:19px}form{grid-template-columns:1fr}form>*{grid-column:1/-1}.item{align-items:flex-start}}
+</style>
+</head>
+<body>
+<div id="login" class="wrap card hidden">
+ <div class="brand">LIFE <span>QUEST</span></div><p class="muted">Your real life. Your missions. Your progress.</p>
+ <form id="loginForm"><input id="pass" type="password" placeholder="Create / enter password" required minlength="4"><button class="btn primary">Continue</button></form>
+ <p class="notice">First launch: create a password. This starter version stores data on this device only. Do not use a password you use elsewhere.</p>
+ <p id="loginMsg" class="notice"></p>
+</div>
+<div id="app" class="wrap hidden">
+<header><div><div class="brand">LIFE <span>QUEST</span></div><div class="tag">REAL LIFE SIMULATOR · SINGLE PLAYER</div></div><button class="btn" id="lockBtn">Lock</button></header>
+<nav id="nav">
+<button class="active" data-tab="home">⌂ Dashboard</button><button data-tab="missions">⚑ Missions</button><button data-tab="money">＄ Money</button><button data-tab="assets">◆ Assets</button><button data-tab="reports">▥ Reports</button><button data-tab="backup">☁ Backup</button>
+</nav>
+<main>
+<section id="home" class="tab">
+ <div class="row"><div><div class="muted">PLAYER PROFILE</div><h1 style="margin:4px 0">PLAYER ONE</h1><span class="pill" id="rank">ROOKIE</span></div><div class="stars" id="starDisplay">☆☆☆☆☆</div></div>
+ <div class="card section"><div class="row"><b class="gold" id="level">LEVEL 1</b><span class="muted" id="xpText">0 / 500 XP</span></div><div class="progress"><i id="xpBar"></i></div></div>
+ <div class="grid section">
+  <div class="card stat"><small>AVAILABLE CASH</small><strong class="green" id="cash">Rs. 0</strong></div>
+  <div class="card stat"><small>TOTAL ASSETS</small><strong id="assetTotal">Rs. 0</strong></div>
+  <div class="card stat"><small>TOTAL DEBT</small><strong class="red" id="debtTotal">Rs. 0</strong></div>
+  <div class="card stat"><small>MISSIONS DONE</small><strong id="doneCount">0</strong></div>
+ </div>
+ <div class="card section"><div class="row"><h2>Current Objectives</h2><button class="btn" onclick="showTab('missions')">View missions →</button></div><div id="homeMissions" class="list"></div></div>
+ <p class="notice">All figures are entered by you. Completing a mission awards XP and a rating; it never changes your real bank balance automatically.</p>
+</section>
+<section id="missions" class="tab hidden">
+ <h2>MISSION CONTROL</h2><div class="card">
+ <form id="missionForm"><input name="title" placeholder="Mission title" required><select name="period"><option>Daily</option><option>Weekly</option><option>Monthly</option><option>Custom</option></select><input name="deadline" type="date"><input name="reward" type="number" min="0" placeholder="XP reward" value="100"><textarea name="notes" placeholder="Mission details / success criteria"></textarea><button class="btn primary">＋ Create mission</button></form></div>
+ <div class="section"><h2>Active Missions</h2><div id="activeMissions" class="list"></div></div>
+ <div class="section"><h2>Completed Missions</h2><div id="completedMissions" class="list"></div></div>
+</section>
+<section id="money" class="tab hidden">
+ <h2>MONEY LEDGER</h2><div class="grid"><div class="card stat"><small>INCOME</small><strong class="green" id="incomeTotal">Rs. 0</strong></div><div class="card stat"><small>EXPENSES</small><strong class="red" id="expenseTotal">Rs. 0</strong></div></div>
+ <div class="card section"><h2>Add transaction</h2><form id="txForm"><select name="type"><option value="income">Income</option><option value="expense">Expense</option></select><input name="amount" type="number" min="0.01" step="0.01" placeholder="Amount (LKR)" required><input name="category" placeholder="Category" required><input name="date" type="date" required><input name="note" placeholder="Note / source"><button class="btn primary">＋ Save transaction</button></form></div>
+ <div class="card section"><h2>Recent transactions</h2><div id="transactions" class="list"></div></div>
+</section>
+<section id="assets" class="tab hidden">
+ <h2>ASSETS & LIABILITIES</h2><div class="card"><h2>Add an item</h2><form id="assetForm"><select name="type"><option value="asset">Asset</option><option value="debt">Debt / Liability</option></select><input name="name" placeholder="e.g. Savings, motorcycle, loan" required><input name="value" type="number" min="0" step="0.01" placeholder="Current value (LKR)" required><input name="note" placeholder="Details"><button class="btn primary">＋ Add item</button></form></div>
+ <div class="section"><h2>Your items</h2><div id="assetList" class="list"></div></div>
+</section>
+<section id="reports" class="tab hidden">
+ <h2>PROGRESS REPORT</h2><div class="grid"><div class="card stat"><small>NET CASH FLOW</small><strong id="netFlow">Rs. 0</strong></div><div class="card stat"><small>NET WORTH*</small><strong id="netWorth">Rs. 0</strong></div></div>
+ <div class="card section"><h2>Income vs Expenses</h2><div id="reportText" class="muted"></div><div class="progress"><i id="incomeBar"></i></div><div class="progress"><i id="expenseBar" style="background:var(--red)"></i></div></div>
+ <p class="notice">*Net worth estimate = listed assets minus listed debts. Cash is shown separately and is not automatically included in asset values.</p>
+</section>
+<section id="backup" class="tab hidden">
+ <h2>DATA BACKUP</h2><div class="card"><h2>Protect your progress</h2><p class="muted">Export a backup file regularly and keep it somewhere safe. Import a backup to restore your data on another device.</p><div class="row" style="flex-wrap:wrap"><button class="btn primary" id="exportBtn">↓ Export backup</button><label class="btn">↑ Import backup<input type="file" id="importFile" accept="application/json" hidden></label></div><p id="backupMsg" class="notice"></p></div>
+ <div class="card section"><h2>Security & sync</h2><p class="notice">This first version is offline-first and stores data in this browser. Password protection is a convenience lock, not strong server-grade security. Cloud sync between devices is not enabled yet. We can add a free-tier cloud database after testing the core app.</p><button class="btn" id="resetBtn">Reset all app data</button></div>
+</section>
+</main>
+</div>
+<script>
+const $=s=>document.querySelector(s), today=()=>new Date().toISOString().slice(0,10);
+let db={missions:[],transactions:[],items:[],xp:0,stars:0};
+const fmt=n=>'Rs. '+Number(n||0).toLocaleString('en-LK',{maximumFractionDigits:2});
+function save(){localStorage.setItem('lifequest_db',JSON.stringify(db));render()}
+function load(){try{db=JSON.parse(localStorage.getItem('lifequest_db'))||db}catch(e){}}
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return String(h>>>0)}
+function init(){let p=localStorage.getItem('lifequest_pass');if(!p){$('#login').classList.remove('hidden')}else{$('#login').classList.remove('hidden');$('#pass').placeholder='Enter password'} }
+$('#loginForm').addEventListener('submit',e=>{e.preventDefault();let v=$('#pass').value,old=localStorage.getItem('lifequest_pass');if(!old){localStorage.setItem('lifequest_pass',hash(v));openApp()}else if(hash(v)===old){openApp()}else{$('#loginMsg').textContent='Password does not match.'}});
+function openApp(){$('#login').classList.add('hidden');$('#app').classList.remove('hidden');load();render()}
+$('#lockBtn').onclick=()=>{ $('#app').classList.add('hidden');$('#login').classList.remove('hidden');$('#pass').value='';$('#loginMsg').textContent='App locked.' };
+function showTab(t){document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$('#'+t).classList.remove('hidden');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));}
+window.showTab=showTab;document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+$('#missionForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);db.missions.unshift({id:crypto.randomUUID(),title:f.get('title'),period:f.get('period'),deadline:f.get('deadline'),reward:+f.get('reward')||100,notes:f.get('notes'),done:false});e.target.reset();save()};
+function completeMission(id){let m=db.missions.find(x=>x.id===id);if(!m||m.done)return;let rating=prompt('Rate your success from 1 to 5 stars:','5');rating=Math.max(1,Math.min(5,parseInt(rating)||1));m.done=true;m.rating=rating;m.completed=today();db.xp+=m.reward;db.stars+=rating;save()}
+function del(kind,id){if(!confirm('Delete this item?'))return;db[kind]=db[kind].filter(x=>x.id!==id);save()}
+window.completeMission=completeMission;window.del=del;
+$('#txForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);db.transactions.unshift({id:crypto.randomUUID(),type:f.get('type'),amount:+f.get('amount'),category:f.get('category'),date:f.get('date'),note:f.get('note')});e.target.reset();save()};
+$('#assetForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);db.items.unshift({id:crypto.randomUUID(),type:f.get('type'),name:f.get('name'),value:+f.get('value'),note:f.get('note')});e.target.reset();save()};
+function missionHTML(m){return `<div class="item"><div><b>${esc(m.title)}</b><p>${m.period} · ${m.deadline||'No deadline'} · ${m.reward} XP ${m.notes?'· '+esc(m.notes):''}</p>${m.done?`<span class="stars">${'★'.repeat(m.rating||0)}${'☆'.repeat(5-(m.rating||0))}</span>`:''}</div><div>${m.done?'<span class="pill">DONE</span>':`<button onclick="completeMission('${m.id}')">Complete</button>`} <button onclick="del('missions','${m.id}')">×</button></div></div>`}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ let inc=db.transactions.filter(x=>x.type==='income').reduce((a,x)=>a+x.amount,0),out=db.transactions.filter(x=>x.type==='expense').reduce((a,x)=>a+x.amount,0),assets=db.items.filter(x=>x.type==='asset').reduce((a,x)=>a+x.value,0),debt=db.items.filter(x=>x.type==='debt').reduce((a,x)=>a+x.value,0),done=db.missions.filter(x=>x.done),active=db.missions.filter(x=>!x.done),level=Math.floor(db.xp/500)+1,prog=db.xp%500;
+ $('#cash').textContent=fmt(inc-out);$('#assetTotal').textContent=fmt(assets);$('#debtTotal').textContent=fmt(debt);$('#doneCount').textContent=done.length;$('#incomeTotal').textContent=fmt(inc);$('#expenseTotal').textContent=fmt(out);$('#netFlow').textContent=fmt(inc-out);$('#netWorth').textContent=fmt(assets-debt);
+ $('#level').textContent='LEVEL '+level;$('#rank').textContent=level>=10?'ELITE':level>=5?'PROGRESSOR':'ROOKIE';$('#xpText').textContent=prog+' / 500 XP';$('#xpBar').style.width=(prog/5)+'%';$('#starDisplay').textContent='★'.repeat(Math.min(5,Math.floor(db.stars/5)))+'☆'.repeat(5-Math.min(5,Math.floor(db.stars/5)));
+ $('#homeMissions').innerHTML=active.slice(0,3).map(missionHTML).join('')||'<div class="empty">No active missions. Create your first mission.</div>';
+ $('#activeMissions').innerHTML=active.map(missionHTML).join('')||'<div class="empty">No active missions.</div>';$('#completedMissions').innerHTML=done.map(missionHTML).join('')||'<div class="empty">No completed missions yet.</div>';
+ $('#transactions').innerHTML=db.transactions.slice(0,30).map(x=>`<div class="item"><div><b>${esc(x.category)}</b><p>${x.date} · ${esc(x.note)}</p></div><b class="${x.type==='income'?'green':'red'}">${x.type==='income'?'+':'−'}${fmt(x.amount)}</b></div>`).join('')||'<div class="empty">No transactions recorded.</div>';
+ $('#assetList').innerHTML=db.items.map(x=>`<div class="item"><div><b>${esc(x.name)}</b><p>${x.type==='asset'?'Asset':'Debt'} · ${esc(x.note)}</p></div><div><b>${fmt(x.value)}</b> <button onclick="del('items','${x.id}')">×</button></div></div>`).join('')||'<div class="empty">No assets or debts added.</div>';
+ let total=inc+out||1;$('#incomeBar').style.width=(inc/total*100)+'%';$('#expenseBar').style.width=(out/total*100)+'%';$('#reportText').textContent=`Recorded income: ${fmt(inc)} · Recorded expenses: ${fmt(out)} · Completed missions: ${done.length}`;
+}
+$('#exportBtn').onclick=()=>{let blob=new Blob([JSON.stringify({version:1,exported:new Date().toISOString(),db},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='life-quest-backup.json';a.click();URL.revokeObjectURL(a.href);$('#backupMsg').textContent='Backup exported. Keep the file safe.'};
+$('#importFile').onchange=async e=>{try{let obj=JSON.parse(await e.target.files[0].text());if(!obj.db||!Array.isArray(obj.db.missions)||!Array.isArray(obj.db.transactions)||!Array.isArray(obj.db.items))throw Error();if(confirm('Replace current data with this backup?')){db=obj.db;save();$('#backupMsg').textContent='Backup restored.'}}catch(err){$('#backupMsg').textContent='Could not read this backup file.'}e.target.value=''};
+$('#resetBtn').onclick=()=>{if(confirm('Permanently clear all app data on this device? Export a backup first if needed.')){localStorage.removeItem('lifequest_db');localStorage.removeItem('lifequest_pass');location.reload()}};
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+init();
+</script>
+</body></html>
