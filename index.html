@@ -1,182 +1,533 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="si">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#111111">
 <title>LIFE QUEST</title>
 <style>
-:root{--bg:#0b0c0f;--panel:#17191f;--gold:#e7b84b;--muted:#a5a8b0;--line:#30333b;--green:#56c58b;--red:#ed7272}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:#f4f4f5;font:15px system-ui,Arial,sans-serif}
-header{padding:22px 18px;background:linear-gradient(130deg,#242016,#111);border-bottom:1px solid var(--line)}
-h1{margin:0;color:var(--gold);letter-spacing:3px;font-size:25px}
-header p{color:var(--muted)}
-main{max-width:900px;margin:auto;padding:16px;display:grid;gap:14px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
-h2{font-size:17px;color:var(--gold)}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.stat{background:#101217;border:1px solid var(--line);border-radius:12px;padding:12px}
-.stat b{display:block;font-size:19px}
-.stat small,.muted{color:var(--muted)}
-.bar{height:8px;background:#30333b;border-radius:9px;overflow:hidden;margin-top:9px}
-.bar i{display:block;height:100%;background:var(--gold)}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.row>*{flex:1;min-width:120px}
-input,select,textarea,button{font:inherit;border-radius:9px;border:1px solid var(--line);padding:11px;background:#101217;color:white;width:100%}
-button{background:var(--gold);color:#17130a;border:0;font-weight:bold}
-button.secondary{background:#30333b;color:white}
-button.danger{background:#6b3030;color:white}
-form{display:grid;gap:9px}
-.entry{padding:10px 0;border-bottom:1px solid var(--line)}
-.positive{color:var(--green)}
-.negative{color:var(--red)}
-.tabs{display:flex;gap:8px;overflow:auto}
-.tabs button{min-width:100px}
-.hidden{display:none}
-@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}
+body{margin:0;background:#101827;color:#f4f6fa;font-family:Arial,sans-serif;padding:16px}
+header{text-align:center;padding:18px 0}
+h1{color:#65e6a5;letter-spacing:3px;margin:5px}
+.sub{color:#9baabd;font-size:13px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:15px 0}
+button{background:#20a66b;color:white;border:0;border-radius:8px;padding:11px 14px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.45}
+.secondary{background:#344258}
+.danger{background:#b94050}
+.panel{background:#1b293b;border:1px solid #304158;border-radius:13px;padding:15px;margin:12px 0}
+h2{font-size:18px;color:#75e9ad;margin:5px 0 14px}
+h3{font-size:15px;margin:8px 0}
+.stat{background:#26384c;padding:12px;border-radius:9px;margin:8px 0}
+.muted{color:#9eacbd;font-size:12px;margin-top:5px}
+.bar{height:7px;background:#43546a;border-radius:8px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:#59d99a}
+.entry{background:#26384c;border-radius:9px;padding:12px;margin:9px 0}
+.entry.done{opacity:.55}
+.taskline{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tasktext{flex:1}
+.small{padding:8px 10px;font-size:12px}
+input,select,textarea{width:100%;background:#101c2c;color:white;border:1px solid #43546a;border-radius:8px;padding:11px;margin:5px 0 12px;font-size:14px}
+label{font-size:13px;color:#b9c6d5}
+.row{display:flex;gap:8px;align-items:center}
+.row>*{flex:1}
+.hidden{display:none!important}
+.positive{color:#65e6a5}
+.negative{color:#ff7d8b}
+.pill{background:#344b60;border-radius:20px;padding:4px 8px;font-size:11px;margin-left:5px}
+footer{text-align:center;color:#718096;font-size:11px;padding:20px}
 </style>
 </head>
 <body>
 <header>
 <h1>LIFE QUEST</h1>
-<p>ඔබේ ජීවිතය — ඔබේ මෙහෙයුම.</p>
+<div class="sub">YOUR REAL LIFE. YOUR LEVEL. YOUR QUEST.</div>
 </header>
-<main>
-<section class="panel">
+
+<div class="panel">
 <h2>PLAYER STATUS</h2>
-<div class="stats" id="stats"></div>
-<p class="muted">Energy / Love / Health Level එකක් අලුතින් වැඩි වූ විට Main XP +1000 ලැබේ. කලින් Bonus ලැබූ Level එකකට නැවත Bonus නොලැබේ.</p>
-</section>
-<section class="panel">
+<div id="stats"></div>
+</div>
+
 <div class="tabs">
+<button onclick="showTab('daily')">Daily Tasks</button>
 <button onclick="showTab('missions')">Missions</button>
-<button class="secondary" onclick="showTab('attributes')">Attributes</button>
-<button class="secondary" onclick="showTab('money')">Money</button>
-<button class="secondary" onclick="showTab('backup')">Backup</button>
+<button onclick="showTab('attributes')">Attributes</button>
+<button onclick="showTab('money')">Money</button>
+<button onclick="showTab('backup')">Backup</button>
+</div>
+
+<section id="daily">
+<div class="panel">
+<h2>DAILY TASKS</h2>
+<p class="muted">සෑම දවසකම අලුතින් Complete කළ හැකියි.</p>
+<div id="dailyList"></div>
+</div>
+<div class="panel">
+<h2>ADD YOUR DAILY TASK</h2>
+<form id="dailyForm">
+<label>Task Name</label>
+<input id="dailyName" required placeholder="අලුත් Task එක">
+<label>XP Reward</label>
+<input id="dailyReward" type="number" min="0" value="2" required>
+<button type="submit">Add Daily Task</button>
+</form>
 </div>
 </section>
-<section class="panel" id="missions">
-<h2>MISSION CENTER</h2>
+
+<section id="missions" class="hidden">
+<div class="panel">
+<h2>CREATE MISSION</h2>
 <form id="missionForm">
-<input id="missionName" placeholder="Mission එකේ නම" required>
-<div class="row">
-<input id="missionXp" type="number" min="1" value="100" placeholder="XP Reward">
+<label>Mission Name</label>
+<input id="missionName" required placeholder="Mission එකේ නම">
+<label>Description</label>
+<textarea id="missionTask" placeholder="විස්තර"></textarea>
+<label>Mission Category</label>
+<select id="missionCategory">
+<option value="general">General</option>
+<option value="energy">Energy</option>
+<option value="love">Love</option>
+<option value="health">Health</option>
+</select>
+<label>Main XP Reward</label>
+<input id="missionXp" type="number" min="0" value="100" required>
+<div id="attributeRewardRow" class="hidden">
+<label>Attribute Points Reward</label>
+<input id="missionPoints" type="number" min="0" value="10">
+</div>
+<label>Due Date (Optional)</label>
+<input id="missionDate" type="date">
+<label>Reminder Time (Optional)</label>
+<input id="missionTime" type="time">
+<label>Mission Rating</label>
 <select id="missionStars">
-<option value="5">5 Stars</option>
-<option value="4">4 Stars</option>
-<option value="3">3 Stars</option>
-<option value="2">2 Stars</option>
-<option value="1">1 Star</option>
+<option value="1">★</option>
+<option value="2">★★</option>
+<option value="3">★★★</option>
+<option value="4">★★★★</option>
+<option value="5" selected>★★★★★</option>
 </select>
-</div>
-<button>Mission එක එකතු කරන්න</button>
+<button type="submit">Create Mission</button>
 </form>
+</div>
+<div class="panel">
+<h2>YOUR MISSIONS</h2>
 <div id="missionList"></div>
+</div>
 </section>
-<section class="panel hidden" id="attributes">
-<h2>ATTRIBUTE ACTIVITY</h2>
+
+<section id="attributes" class="hidden">
+<div class="panel">
+<h2>ATTRIBUTE POINTS</h2>
+<p class="muted">Points එකතු කිරීම හෝ අඩු කිරීම කළ හැකියි. Level එකක් ඉහළ ගිය විට Main XP +1000 Bonus ලැබේ.</p>
 <form id="attributeForm">
+<label>Attribute</label>
 <select id="attribute">
-<option value="energy">Energy — Exercise / Gym</option>
-<option value="love">Love — Caring / Relationship</option>
-<option value="health">Health — Sleep / Self-care</option>
+<option value="energy">Energy</option>
+<option value="love">Love</option>
+<option value="health">Health</option>
 </select>
-<div class="row">
-<input id="attributePoints" type="number" value="100" placeholder="Points (+/-)" required>
-<input id="attributeNote" placeholder="සටහන">
-</div>
-<button>Points Update කරන්න</button>
+<label>Points (+ හෝ -)</label>
+<input id="attributePoints" type="number" value="100" required>
+<label>Reason</label>
+<input id="attributeNote" placeholder="හේතුව">
+<button type="submit">Update Attribute</button>
 </form>
+</div>
+<div class="panel">
+<h2>ATTRIBUTE HISTORY</h2>
 <div id="attributeList"></div>
-</section>
-<section class="panel hidden" id="money">
-<h2>REAL MONEY TRACKER</h2>
-<form id="moneyForm">
-<select id="moneyType">
-<option value="income">Income / ආදායම</option>
-<option value="expense">Expense / වියදම</option>
-</select>
-<div class="row">
-<input id="moneyAmount" type="number" min="1" placeholder="රුපියල් මුදල" required>
-<input id="moneyNote" placeholder="විස්තරය">
 </div>
-<button>Record කරන්න</button>
+</section>
+
+<section id="money" class="hidden">
+<div class="panel">
+<h2>MONEY TRACKER</h2>
+<h3 id="balance">Rs. 0</h3>
+<form id="moneyForm">
+<label>Transaction Type</label>
+<select id="moneyType">
+<option value="income">Income</option>
+<option value="expense">Expense</option>
+</select>
+<label>Amount (Rs.)</label>
+<input id="moneyAmount" type="number" min="1" required>
+<label>Description</label>
+<input id="moneyNote" placeholder="විස්තරය">
+<button type="submit">Save Transaction</button>
 </form>
-<h2>Balance: <span id="balance">Rs. 0</span></h2>
+</div>
+<div class="panel">
+<h2>TRANSACTION HISTORY</h2>
 <div id="moneyList"></div>
+</div>
 </section>
-<section class="panel hidden" id="backup">
-<h2>DATA BACKUP</h2>
-<p class="muted">දත්ත මේ Browser එකේම සුරැකේ. Backup එකක් Download කර තබාගන්න.</p>
-<button onclick="exportData()">Backup Download</button>
-<input type="file" id="importFile" accept="application/json" onchange="importData(event)">
-<button class="danger" onclick="resetData()">සියලු දත්ත මකන්න</button>
+
+<section id="backup" class="hidden">
+<div class="panel">
+<h2>BACKUP & SETTINGS</h2>
+<p class="muted">ඔයාගේ App දත්ත JSON ගොනුවක් ලෙස Save කරගන්න.</p>
+<button onclick="exportData()">Download Backup</button>
+<hr>
+<label>Restore Backup File</label>
+<input type="file" accept=".json,application/json" onchange="importData(event)">
+<hr>
+<button onclick="enableNotifications()">Enable Notifications</button>
+<p class="muted" id="notifyStatus"></p>
+<hr>
+<button class="danger" onclick="resetData()">Reset All Data</button>
+</div>
 </section>
-</main>
+
+<footer>LIFE QUEST · BUILD YOUR LIFE</footer>
+
 <script>
-const KEY='lifeQuestData_v2';
-const fresh=()=>({xp:0,attrs:{energy:0,love:0,health:0},paid:{energy:[],love:[],health:[]},missions:[],attributeLog:[],money:[]});
-let data;
-try{data={...fresh(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){data=fresh()}
-function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
-function level(p){return Math.floor(Math.max(0,p)/1000)+1}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const KEY='lifeQuestData_v3';
+const OLD_KEY='lifeQuestData_v2';
+
+const defaultDaily=[
+{id:'room',name:'කාමරය අස් කිරීම',xp:3},
+{id:'breakfast',name:'උදේ ආහාරය ගැනීම',xp:1},
+{id:'lunch',name:'දවල් ආහාරය ගැනීම',xp:1},
+{id:'dinner',name:'රාත්‍රී ආහාරය ගැනීම',xp:1},
+{id:'shower',name:'වැඩ ඇරිලා නෑම',xp:5},
+{id:'sleep',name:'නිදාගැනීම (පැය අනුව XP)',xp:0,sleep:true},
+{id:'bed',name:'ඇඳ සකස් කිරීම',xp:2},
+{id:'teeth-am',name:'උදේ දත් මැදීම',xp:2},
+{id:'teeth-pm',name:'රාත්‍රී දත් මැදීම',xp:2},
+{id:'water',name:'ප්‍රමාණවත් වතුර පානය කිරීම',xp:3},
+{id:'walk',name:'විනාඩි 15ක් ඇවිදීම',xp:4},
+{id:'plan',name:'දවසේ වැඩ සැලසුම් කිරීම',xp:3},
+{id:'tomorrow',name:'හෙට දවසට සූදානම් වීම',xp:2}
+];
+
+function fresh(){
+return {
+xp:0,
+attrs:{energy:0,love:0,health:0},
+paid:{energy:[],love:[],health:[]},
+missions:[],
+attributeLog:[],
+money:[],
+dailyTasks:defaultDaily.map(x=>({...x})),
+dailyDone:{},
+sleepHours:{},
+notifySeen:[]
+};
+}
+
+function load(){
+try{
+let raw=localStorage.getItem(KEY);
+if(!raw)raw=localStorage.getItem(OLD_KEY);
+if(!raw)return fresh();
+let d=JSON.parse(raw);
+return {
+...fresh(),...d,
+attrs:{...fresh().attrs,...(d.attrs||{})},
+paid:{...fresh().paid,...(d.paid||{})},
+dailyTasks:Array.isArray(d.dailyTasks)?d.dailyTasks:defaultDaily.map(x=>({...x}))
+};
+}catch(e){return fresh();}
+}
+
+let data=load();
+
+function save(){
+localStorage.setItem(KEY,JSON.stringify(data));
+render();
+}
+
+function level(points){
+return Math.floor(Math.max(0,points)/1000)+1;
+}
+
+function today(){
+let d=new Date();
+return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function esc(s){
+return String(s??'').replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+}[c]));
+}
+
 function render(){
-let html=`<div class="stat"><b>LVL ${level(data.xp)}</b><small>Main XP · ${data.xp} XP</small><div class="bar"><i style="width:${data.xp%1000/10}%"></i></div></div>`;
+let html=`<div class="stat">
+<b>LEVEL ${level(data.xp)}</b>
+<small>Main XP · ${data.xp.toLocaleString()} XP</small>
+<div class="bar"><i style="width:${Math.max(0,data.xp)%1000/10}%"></i></div>
+</div>`;
+
 for(let k of ['energy','love','health']){
 let p=data.attrs[k]||0;
-html+=`<div class="stat"><b>LVL ${level(p)}</b><small>${k.toUpperCase()} · ${p} pts</small><div class="bar"><i style="width:${Math.max(0,p)%1000/10}%"></i></div></div>`;
+html+=`<div class="stat">
+<b>LEVEL ${level(p)}</b>
+<small>${k.toUpperCase()} · ${p.toLocaleString()} Points</small>
+<div class="bar"><i style="width:${Math.max(0,p)%1000/10}%"></i></div>
+</div>`;
 }
 document.getElementById('stats').innerHTML=html;
-document.getElementById('missionList').innerHTML=data.missions.slice().reverse().map((m,i)=>`<div class="entry"><b>${esc(m.name)}</b><div class="muted">${m.xp} XP · ${'★'.repeat(m.stars)}${'☆'.repeat(5-m.stars)} · ${m.done?'Completed':'In progress'}</div>${m.done?'':`<button onclick="completeMission(${data.missions.length-1-i})">Complete Mission</button>`}</div>`).join('')||'<p class="muted">තවම Missions නැහැ.</p>';
-document.getElementById('attributeList').innerHTML=data.attributeLog.slice().reverse().map(x=>`<div class="entry">${esc(x.note||x.type)} <b class="${x.points>=0?'positive':'negative'}">${x.points>0?'+':''}${x.points}</b><div class="muted">${x.type.toUpperCase()} · ${x.date}</div></div>`).join('');
-let bal=data.money.reduce((s,x)=>s+(x.type==='income'?x.amount:-x.amount),0);
+renderDaily();
+renderMissions();
+
+document.getElementById('attributeList').innerHTML=
+(data.attributeLog||[]).slice().reverse().map(x=>
+`<div class="entry">${esc(x.note||x.type)}
+<b class="${x.points>=0?'positive':'negative'}">${x.points>0?'+':''}${x.points}</b>
+<div class="muted">${x.type.toUpperCase()} · ${esc(x.date)}</div></div>`
+).join('')||'<p class="muted">No history.</p>';
+
+let bal=(data.money||[]).reduce((s,x)=>s+(x.type==='income'?x.amount:-x.amount),0);
 document.getElementById('balance').textContent='Rs. '+bal.toLocaleString();
-document.getElementById('moneyList').innerHTML=data.money.slice().reverse().map(x=>`<div class="entry">${esc(x.note||x.type)} <b class="${x.type==='income'?'positive':'negative'}">${x.type==='income'?'+':'-'} Rs. ${x.amount}</b><div class="muted">${x.date}</div></div>`).join('');
+document.getElementById('moneyList').innerHTML=
+(data.money||[]).slice().reverse().map(x=>
+`<div class="entry">${esc(x.note||x.type)}
+<b class="${x.type==='income'?'positive':'negative'}">${x.type==='income'?'+':'-'} Rs. ${Number(x.amount).toLocaleString()}</b>
+<div class="muted">${esc(x.date)}</div></div>`
+).join('')||'<p class="muted">No transactions.</p>';
+
+document.getElementById('notifyStatus').textContent=
+('Notification' in window)?
+(Notification.permission==='granted'?'Notifications enabled.':'Notifications permission not granted.'):
+'Notifications not supported.';
 }
-document.getElementById('missionForm').addEventListener('submit',e=>{
-e.preventDefault();
-data.missions.push({name:missionName.value,xp:Math.max(1,+missionXp.value||1),stars:+missionStars.value,done:false});
-e.target.reset();missionXp.value=100;save();
-});
-function completeMission(i){let m=data.missions[i];if(!m||m.done)return;m.done=true;data.xp+=m.xp;save()}
-document.getElementById('attributeForm').addEventListener('submit',e=>{
-e.preventDefault();
-let k=attribute.value,pts=+attributePoints.value;
-if(!Number.isFinite(pts)||pts===0)return;
+
+function renderDaily(){
+let day=today();
+let done=data.dailyDone[day]||{};
+document.getElementById('dailyList').innerHTML=
+data.dailyTasks.map(t=>{
+let isDone=!!done[t.id];
+let extra=t.sleep?`
+<div class="row" style="margin-top:8px">
+<input type="number" min="0" max="24" step="0.5" id="sleepHours" placeholder="නිදාගත් පැය ගණන" value="${data.sleepHours[day]??''}">
+<button class="small" onclick="completeSleep()">Get Sleep XP</button>
+</div>
+<div class="muted">පැය 1කට XP 1යි. පැය 6 = XP 6.</div>`:'';
+return `<div class="entry ${isDone?'done':''}">
+<div class="taskline">
+<div class="tasktext"><b>${esc(t.name)}</b>
+<div class="muted">${t.sleep?'පැය ගණන අනුව XP':'+'+t.xp+' XP'}</div></div>
+${t.sleep?'':`<button class="small" ${isDone?'disabled':''} onclick="completeDaily('${t.id}')">${isDone?'Completed':'Complete'}</button>`}
+${t.custom?`<button class="small secondary" onclick="deleteDaily('${t.id}')">×</button>`:''}
+</div>${extra}</div>`;
+}).join('')+
+`<p class="muted">අද සම්පූර්ණ කළ Tasks: ${Object.values(done).filter(Boolean).length} / ${data.dailyTasks.length}</p>`;
+}
+
+function completeDaily(id){
+let day=today();
+data.dailyDone[day]=data.dailyDone[day]||{};
+if(data.dailyDone[day][id])return;
+let t=data.dailyTasks.find(x=>x.id===id);
+if(!t)return;
+data.dailyDone[day][id]=true;
+data.xp+=Number(t.xp)||0;
+save();
+}
+
+function completeSleep(){
+let el=document.getElementById('sleepHours');
+let h=Number(el.value);
+if(el.value===''||!Number.isFinite(h)||h<0||h>24){
+alert('නිදාගත් පැය ගණන 0ත් 24ත් අතර ඇතුළත් කරන්න.');
+return;
+}
+let day=today();
+data.dailyDone[day]=data.dailyDone[day]||{};
+if(data.dailyDone[day].sleep){
+alert('අද Sleep XP ලබාගෙන අවසන්.');
+return;
+}
+let xp=Math.floor(h);
+data.sleepHours[day]=h;
+data.dailyDone[day].sleep=true;
+data.xp+=xp;
+save();
+alert(`පැය ${h} සඳහා XP ${xp} ලැබුණා.`);
+}
+
+function renderMissions(){
+let now=new Date();
+document.getElementById('missionList').innerHTML=
+data.missions.slice().reverse().map((m,rev)=>{
+let i=data.missions.length-1-rev;
+let deadline=m.date?(m.time?new Date(m.date+'T'+m.time):new Date(m.date+'T23:59:59')):null;
+let status=m.done?'Completed':(deadline&&deadline<now?'Overdue':'Upcoming');
+let cat={general:'General',energy:'Energy',love:'Love',health:'Health'}[m.category||'general'];
+let when=[m.date,m.time].filter(Boolean).join(' · ');
+return `<div class="entry">
+<b>${esc(m.name)}</b><span class="pill">${cat}</span>
+<div class="muted">${esc(m.task||'')}${when?' · '+esc(when):''}</div>
+<div class="muted">${m.xp} Main XP ${m.category!=='general'?' · '+(m.points||0)+' '+cat+' Points':''} · ${'★'.repeat(m.stars||5)} · ${status}</div>
+${m.done?'':`<button class="small" style="margin-top:8px" onclick="completeMission(${i})">Complete Mission</button>`}
+</div>`;
+}).join('')||'<p class="muted">තවම Missions නැහැ.</p>';
+}
+
+function applyAttribute(k,pts){
 let old=level(data.attrs[k]||0);
 data.attrs[k]=(data.attrs[k]||0)+pts;
 let now=level(data.attrs[k]);
+data.paid[k]=data.paid[k]||[];
 for(let l=old+1;l<=now;l++){
-if(!data.paid[k].includes(l)){data.xp+=1000;data.paid[k].push(l)}
+if(!data.paid[k].includes(l)){
+data.xp+=1000;
+data.paid[k].push(l);
 }
-data.attributeLog.push({type:k,points:pts,note:attributeNote.value,date:new Date().toLocaleString()});
-attributePoints.value=100;attributeNote.value='';save();
+}
+}
+
+document.getElementById('missionCategory').addEventListener('change',e=>{
+document.getElementById('attributeRewardRow').classList.toggle('hidden',e.target.value==='general');
 });
+
+document.getElementById('missionForm').addEventListener('submit',e=>{
+e.preventDefault();
+let category=document.getElementById('missionCategory').value;
+data.missions.push({
+name:document.getElementById('missionName').value.trim(),
+task:document.getElementById('missionTask').value.trim(),
+category,
+xp:Math.max(0,+document.getElementById('missionXp').value||0),
+points:category==='general'?0:Math.max(0,+document.getElementById('missionPoints').value||0),
+date:document.getElementById('missionDate').value,
+time:document.getElementById('missionTime').value,
+stars:+document.getElementById('missionStars').value,
+done:false
+});
+e.target.reset();
+document.getElementById('missionXp').value=100;
+document.getElementById('attributeRewardRow').classList.add('hidden');
+save();
+});
+
+function completeMission(i){
+let m=data.missions[i];
+if(!m||m.done)return;
+m.done=true;
+data.xp+=Number(m.xp)||0;
+if(m.category&&m.category!=='general')applyAttribute(m.category,Number(m.points)||0);
+save();
+}
+
+document.getElementById('dailyForm').addEventListener('submit',e=>{
+e.preventDefault();
+data.dailyTasks.push({
+id:'custom-'+Date.now(),
+name:document.getElementById('dailyName').value.trim(),
+xp:Math.max(0,+document.getElementById('dailyReward').value||0),
+custom:true
+});
+e.target.reset();
+document.getElementById('dailyReward').value=2;
+save();
+});
+
+function deleteDaily(id){
+if(confirm('මේ Daily Task එක ඉවත් කරන්නද?')){
+data.dailyTasks=data.dailyTasks.filter(x=>x.id!==id);
+save();
+}
+}
+
+document.getElementById('attributeForm').addEventListener('submit',e=>{
+e.preventDefault();
+let k=document.getElementById('attribute').value;
+let pts=+document.getElementById('attributePoints').value;
+if(!Number.isFinite(pts)||pts===0)return;
+applyAttribute(k,pts);
+data.attributeLog.push({
+type:k,points:pts,
+note:document.getElementById('attributeNote').value,
+date:new Date().toLocaleString()
+});
+document.getElementById('attributeNote').value='';
+save();
+});
+
 document.getElementById('moneyForm').addEventListener('submit',e=>{
 e.preventDefault();
-data.money.push({type:moneyType.value,amount:+moneyAmount.value,note:moneyNote.value,date:new Date().toLocaleString()});
-moneyAmount.value='';moneyNote.value='';save();
+data.money.push({
+type:document.getElementById('moneyType').value,
+amount:+document.getElementById('moneyAmount').value,
+note:document.getElementById('moneyNote').value,
+date:new Date().toLocaleString()
 });
+e.target.reset();
+save();
+});
+
 function showTab(id){
-['missions','attributes','money','backup'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));
-document.querySelectorAll('.tabs button').forEach((b,i)=>b.classList.toggle('secondary',['missions','attributes','money','backup'][i]!==id));
+['daily','missions','attributes','money','backup'].forEach(x=>
+document.getElementById(x).classList.toggle('hidden',x!==id)
+);
 }
+
 function exportData(){
-let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
-a.href=u;a.download='life-quest-backup.json';a.click();URL.revokeObjectURL(u);
+let a=document.createElement('a');
+let u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+a.href=u;
+a.download='life-quest-backup.json';
+a.click();
+setTimeout(()=>URL.revokeObjectURL(u),1000);
 }
+
 function importData(e){
-let f=e.target.files[0];if(!f)return;
+let f=e.target.files[0];
+if(!f)return;
 let r=new FileReader();
-r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.attrs||!d.missions)throw Error();data={...fresh(),...d};save();alert('Backup restore වුණා.')}catch(err){alert('Backup file එක නිවැරදි නැහැ.')}};
+r.onload=()=>{
+try{
+let d=JSON.parse(r.result);
+if(!d.attrs||!d.missions)throw Error();
+data={...fresh(),...d,dailyTasks:Array.isArray(d.dailyTasks)?d.dailyTasks:defaultDaily.map(x=>({...x}))};
+save();
+alert('Backup restore වුණා.');
+}catch(err){alert('Backup file එක නිවැරදි නැහැ.');}
+};
 r.readAsText(f);
 }
-function resetData(){if(confirm('සියලුම LIFE QUEST දත්ත මකන්නද?')){data=fresh();save()}}
+
+function resetData(){
+if(confirm('සියලුම LIFE QUEST දත්ත මකන්නද?')){
+data=fresh();
+save();
+}
+}
+
+async function enableNotifications(){
+if(!('Notification'in window)){
+alert('මෙම Browser එක Notifications සඳහා සහය නොදක්වයි.');
+return;
+}
+let p=await Notification.requestPermission();
 render();
+if(p==='granted')alert('Notifications අවසර ලැබුණා. Reminder සඳහා App එක open තබන්න.');
+}
+
+function checkReminders(){
+if(!('Notification'in window)||Notification.permission!=='granted')return;
+let now=Date.now();
+data.missions.forEach((m,i)=>{
+if(m.done||!m.date||!m.time)return;
+let due=new Date(m.date+'T'+m.time).getTime();
+let key='m'+i+'-'+m.date+'-'+m.time;
+if(due<=now&&due>now-60000&&!data.notifySeen.includes(key)){
+new Notification('LIFE QUEST Reminder',{body:m.name});
+data.notifySeen.push(key);
+localStorage.setItem(KEY,JSON.stringify(data));
+}
+});
+}
+
+render();
+checkReminders();
+setInterval(checkReminders,30000);
 </script>
 </body>
 </html>
-
