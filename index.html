@@ -1,845 +1,249 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="si">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111111">
 <title>LIFE QUEST</title>
-
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#10151d;color:#fff;font-family:Arial,sans-serif}
-header{padding:18px;background:#182331;text-align:center;border-bottom:2px solid #f5b400}
-header h1{margin:0;color:#ffc400;letter-spacing:3px}
-header p{margin:6px 0 0;color:#aebccc}
-nav{display:flex;overflow-x:auto;background:#202c3b;position:sticky;top:0;z-index:1000}
-nav button{flex:1;min-width:85px;border:0;background:none;color:#fff;padding:14px 8px;font-weight:bold}
-nav button.active{background:#f5b400;color:#111}
-.page{display:none;padding:15px;max-width:1000px;margin:auto}
-.page.active{display:block}
-.card{background:#1b2735;padding:16px;border-radius:12px;margin-bottom:14px;border:1px solid #304154}
-h2{color:#ffc400;margin-top:0}
-h3{color:#ffc400}
-.statrow{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.stat{background:#263649;padding:13px;border-radius:10px}
-.stat strong{display:block;font-size:24px;color:#ffc400;margin-top:5px}
-input,select,textarea{width:100%;padding:12px;margin:6px 0;background:#101a26;border:1px solid #45566b;border-radius:8px;color:white}
-button.action{background:#f5b400;color:#111;border:0;padding:11px 15px;border-radius:8px;font-weight:bold;margin:5px 3px;cursor:pointer}
-button.danger{background:#c83e49;color:white}
-button.secondary{background:#40546b;color:white}
-.item{background:#263649;padding:12px;border-radius:9px;margin:9px 0}
-.item button{float:right}
-.small{color:#aebccc;font-size:13px}
-#map{height:55vh;min-height:350px;border-radius:12px;z-index:1}
-.mapbuttons{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
-.progress{height:9px;background:#435166;border-radius:8px;overflow:hidden;margin-top:7px}
-.progress span{display:block;height:100%;background:#f5b400}
-footer{text-align:center;color:#8292a5;padding:25px}
+:root{--bg:#0b0c0f;--panel:#17191f;--gold:#e7b84b;--muted:#a5a8b0;--line:#30333b;--green:#56c58b;--red:#ed7272;--blue:#73a9ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f4f4f5;font:15px system-ui,Arial,sans-serif}
+header{padding:22px 18px 16px;background:linear-gradient(130deg,#242016,#111);border-bottom:1px solid var(--line)}
+h1{margin:0;color:var(--gold);letter-spacing:3px;font-size:25px}header p{margin:5px 0 0;color:var(--muted)}
+main{max-width:950px;margin:auto;padding:16px;display:grid;gap:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+h2{font-size:17px;margin:0 0 12px;color:var(--gold)}
+h3{font-size:15px;margin:16px 0 8px;color:#eee}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:#101217;border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat b{display:block;font-size:19px;margin-bottom:4px}.stat small{color:var(--muted)}
+.bar{height:8px;background:#30333b;border-radius:9px;overflow:hidden;margin-top:9px}.bar i{display:block;height:100%;background:var(--gold);width:0}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}
+input,select,textarea,button{font:inherit;border-radius:9px;border:1px solid var(--line);padding:11px;background:#101217;color:#fff;width:100%}
+textarea{min-height:65px;resize:vertical}button{background:var(--gold);color:#17130a;border:0;font-weight:700;cursor:pointer}button.secondary{background:#30333b;color:#fff}button.danger{background:#6b3030;color:#fff}button.small{width:auto;padding:7px 10px;font-size:13px}
+form{display:grid;gap:9px}.muted{color:var(--muted);font-size:13px}.entry{padding:11px 0;border-bottom:1px solid var(--line)}.entry:last-child{border:0}.positive{color:var(--green)}.negative{color:var(--red)}
+.tabs{display:flex;gap:8px;overflow:auto}.tabs button{min-width:105px;white-space:nowrap}.hidden{display:none}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:30px;padding:3px 8px;font-size:12px;color:var(--muted);margin:3px 3px 3px 0}
+.done{opacity:.62}.done .taskname{text-decoration:line-through}.taskline{display:flex;gap:10px;align-items:center}.taskline .tasktext{flex:1;min-width:0}.taskline button{width:auto;min-width:86px}
+.notice{padding:10px;border:1px solid #59491f;background:#211d12;border-radius:10px;color:#e8d39b;font-size:13px}
+#lifeMap{height:62vh;min-height:420px;border-radius:12px;border:1px solid #444;overflow:hidden;background:#111}
+.map-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.map-tools button{min-width:0}.map-note{font-size:12px;color:var(--muted);line-height:1.5;margin:8px 0}
+.map-search{margin:10px 0}.map-status{padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#101217;color:#e7b84b;font-size:12px;margin:8px 0}.leaflet-control-attribution{font-size:9px!important}
+.lq-marker{background:#17191f;border:2px solid #e7b84b;border-radius:50% 50% 50% 8px;transform:rotate(-45deg);width:34px;height:34px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px #0009}
+.lq-marker span{transform:rotate(45deg);font-size:17px}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#17191f;color:#fff}.leaflet-popup-content{margin:12px;min-width:160px}.leaflet-popup-content button{margin-top:6px;padding:7px;font-size:12px}
+
+@media(min-width:700px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}main{padding:24px}}
 </style>
 </head>
-
 <body>
-<header>
-<h1>⚔ LIFE QUEST</h1>
-<p>YOUR LIFE. YOUR MISSION. YOUR STORY.</p>
-</header>
-
-<nav>
-<button class="active" onclick="showPage('home',this)">🏠 Home</button>
-<button onclick="showPage('mapPage',this)">🗺️ Map</button>
-<button onclick="showPage('tasks',this)">📅 Tasks</button>
-<button onclick="showPage('missions',this)">🎯 Missions</button>
-<button onclick="showPage('stats',this)">⚡ Stats</button>
-<button onclick="showPage('money',this)">💰 Money</button>
-<button onclick="showPage('backup',this)">💾 Backup</button>
-</nav>
-
-<section id="home" class="page active">
-<div class="card">
-<h2>PLAYER STATUS</h2>
-<div class="statrow">
-<div class="stat">PLAYER LEVEL<strong id="level">1</strong></div>
-<div class="stat">MAIN XP<strong id="xp">0</strong></div>
-<div class="stat">COMPLETED TASKS<strong id="done">0</strong></div>
-<div class="stat">MONEY BALANCE<strong id="balance">Rs. 0</strong></div>
-</div>
-<p class="small">Next Level: 1000 XP</p>
-<div class="progress"><span id="xpbar" style="width:0%"></span></div>
-</div>
-
-<div class="card">
-<h2>⚡ CHARACTER ATTRIBUTES</h2>
-<div id="homeStats"></div>
-</div>
-
-<div class="card">
-<h2>📌 QUICK GUIDE</h2>
-<p>🗺️ Map - Explore Sri Lanka and save important places.</p>
-<p>📅 Tasks - Complete your daily activities.</p>
-<p>🎯 Missions - Create your personal missions.</p>
-<p>⚡ Stats - Improve your character attributes.</p>
-<p>💰 Money - Track your income and expenses.</p>
+<header><h1>LIFE QUEST</h1><p>ඔබේ ජීවිතය — ඔබේ මෙහෙයුම.</p></header>
+<main>
+<section class="panel">
+<h2>PLAYER STATUS</h2><div class="stats" id="stats"></div>
+<p class="muted">Energy / Love / Health අලුත් Level එකකට ගිය විට Main XP +1,000 Bonus ලැබේ. කලින් Bonus ලැබූ Level එකක් නැවත ලබාගත් විට Bonus නැවත නොලැබේ.</p>
+</section>
+<section class="panel">
+<div class="tabs">
+<button onclick="showTab('daily')">Daily Tasks</button><button class="secondary" onclick="showTab('map')">🗺️ Map</button><button class="secondary" onclick="showTab('missions')">Missions</button><button class="secondary" onclick="showTab('attributes')">Attributes</button><button class="secondary" onclick="showTab('money')">Money</button><button class="secondary" onclick="showTab('backup')">Backup</button>
 </div>
 </section>
-
-<section id="mapPage" class="page">
-<div class="card">
-<h2>🗺️ SRI LANKA WORLD MAP</h2>
-<p class="small">Map එකේ තැනක් ඔබලා අලුත් Location එකක් එකතු කරන්න.</p>
-<div class="mapbuttons">
-<button class="action" onclick="getGPS()">📍 My Location</button>
-<button class="action" onclick="addLocation()">➕ Add Location</button>
-<button class="action secondary" onclick="clearRoute()">Clear Route</button>
-</div>
-<div id="map"></div>
-<p class="small">GPS භාවිතයට Location Permission Allow කරන්න. Map සහ Route සඳහා Internet අවශ්‍යයි.</p>
-</div>
-<div class="card">
-<h3>📍 SAVED LOCATIONS</h3>
-<input id="locationSearch" placeholder="🔎 Search Locations..." oninput="renderLocations()">
-<div id="locations"></div>
-</div>
+<section class="panel hidden" id="map">
+<h2>🌍 LIFE QUEST OPEN WORLD MAP</h2>
+<p class="map-note">ශ්‍රී ලංකාවේ සැබෑ මාර්ග දත්ත සහිත සිතියම. Map එක touch/click කරලා ස්ථානයක් එකතු කරන්න. Location එකක් තෝරා SET GPS කළාම කහ Route එක පෙන්වයි.</p>
+<div class="map-tools"><button onclick="locateMe()">📍 මගේ GPS Location</button><button class="secondary" onclick="fitSriLanka()">🇱🇰 මුළු ලංකාවම</button></div>
+<div class="map-search"><input id="locationSearch" type="search" placeholder="🔎 Location නමක් සොයන්න..." oninput="renderLocations()"></div>
+<div id="lifeMap"></div>
+<div class="map-tools"><button onclick="startAddLocation()">＋ Location එකක් එකතු කරන්න</button><button class="secondary" onclick="toggleGpsTracking()" id="trackButton">▶ Live GPS ආරම්භ කරන්න</button></div>
+<div class="map-tools"><button class="secondary" onclick="clearRoute()">Route ඉවත් කරන්න</button><button class="secondary" onclick="fitAllLocations()">📌 සියලු Locations</button></div>
+<div class="map-status" id="mapStatus">Map එක සූදානම්. Map එක touch කරලා Location එකක් එකතු කරන්න.</div>
+<div id="locationList"></div>
+<p class="map-note">Map tiles: OpenStreetMap / Carto. Route calculation: OSRM. Internet සහ Location permission අවශ්‍යයි. මාර්ගවල නිරවද්‍යතාවය භාවිත කරන සිතියම් දත්ත මත රඳා පවතී.</p>
 </section>
-
-<section id="tasks" class="page">
-<div class="card">
-<h2>📅 DAILY TASKS</h2>
-<p class="small">දිනපතා අලුත් දවසකදී නැවත සම්පූර්ණ කළ හැකියි.</p>
-<div id="dailyTasks"></div>
-</div>
-<div class="card">
-<h3>➕ CREATE YOUR OWN DAILY TASK</h3>
-<input id="taskName" placeholder="Task name">
-<input id="taskXP" type="number" min="1" placeholder="XP points">
-<button class="action" onclick="addTask()">Add Daily Task</button>
-<div id="customTasks"></div>
-</div>
+<section class="panel" id="daily">
+<h2>DAILY TASKS</h2><p class="muted">මේ Tasks හැම දවසකම නැවත ලැබේ. එක් Task එකකට දවසකට එක් වතාවක් පමණක් XP ලැබේ.</p>
+<div id="dailyList"></div>
+<h3>අලුත් Daily Task එකක්</h3>
+<form id="dailyForm"><input id="dailyName" placeholder="Task එකේ නම" required><div class="row"><input id="dailyReward" type="number" min="0" value="2" placeholder="XP Reward"><button>Daily Task එකතු කරන්න</button></div></form>
 </section>
-
-<section id="missions" class="page">
-<div class="card">
-<h2>🎯 MISSION CENTER</h2>
-<input id="missionName" placeholder="Mission name">
-<textarea id="missionDesc" placeholder="Mission details"></textarea>
-<select id="missionType">
-<option value="General">General</option>
-<option value="Energy">Energy</option>
-<option value="Love">Love</option>
-<option value="Health">Health</option>
-</select>
-<input id="missionXP" type="number" min="1" placeholder="XP Reward">
-<input id="missionDate" type="date">
-<button class="action" onclick="addMission()">Create Mission</button>
-</div>
-<div class="card">
-<h3>ACTIVE MISSIONS</h3>
-<div id="missionList"></div>
-</div>
+<section class="panel hidden" id="missions">
+<h2>MISSION CENTER</h2>
+<form id="missionForm">
+<input id="missionName" placeholder="Mission එකේ නම" required>
+<textarea id="missionTask" placeholder="Task විස්තරය (අවශ්‍ය නම්)"></textarea>
+<div class="row"><select id="missionCategory"><option value="general">General</option><option value="energy">Energy</option><option value="love">Love</option><option value="health">Health</option></select><input id="missionXp" type="number" min="0" value="100" placeholder="Main XP Reward"></div>
+<div class="row hidden" id="attributeRewardRow"><input id="missionPoints" type="number" min="0" value="100" placeholder="Attribute Points Reward"></div>
+<div class="row"><input id="missionDate" type="date"><input id="missionTime" type="time"></div>
+<p class="muted">Date / Time / Task විස්තරය අනිවාර්ය නැහැ. Date එක පමණක් දුන්නොත් එදින අවසානයේ Deadline එක අවසන් වේ. Time එක පමණක් දුන්නොත් එය Reminder එකක් ලෙස පෙන්වයි.</p>
+<div class="row"><select id="missionStars"><option value="5">5 Stars</option><option value="4">4 Stars</option><option value="3">3 Stars</option><option value="2">2 Stars</option><option value="1">1 Star</option></select><button>Mission එක එකතු කරන්න</button></div>
+</form><div id="missionList"></div>
 </section>
-
-<section id="stats" class="page">
-<div class="card">
-<h2>⚡ CHARACTER ATTRIBUTES</h2>
-<p class="small">ඔයාගේ ක්‍රියාකාරකම් අනුව Points එකතු කරන්න.</p>
-<div id="statsList"></div>
-</div>
-<div class="card">
-<h3>➕ ADD ATTRIBUTE POINTS</h3>
-<select id="statType">
-<option>Energy</option>
-<option>Love</option>
-<option>Health</option>
-</select>
-<input id="statPoints" type="number" placeholder="Points (+/-)">
-<input id="statReason" placeholder="Reason">
-<button class="action" onclick="addStat()">Update Attribute</button>
-</div>
+<section class="panel hidden" id="attributes">
+<h2>ATTRIBUTE ACTIVITY</h2>
+<form id="attributeForm">
+<select id="attribute"><option value="energy">Energy — Exercise / Gym</option><option value="love">Love — Caring / Relationship</option><option value="health">Health — Sleep / Self-care</option></select>
+<div class="row"><input id="attributePoints" type="number" value="100" placeholder="Points (+/-)" required><input id="attributeNote" placeholder="සටහන"></div><button>Points Update කරන්න</button>
+</form><div id="attributeList"></div>
 </section>
-
-<section id="money" class="page">
-<div class="card">
-<h2>💰 MONEY TRACKER</h2>
-<div class="statrow">
-<div class="stat">INCOME<strong id="income">Rs. 0</strong></div>
-<div class="stat">EXPENSE<strong id="expense">Rs. 0</strong></div>
-</div>
-<h3>ADD TRANSACTION</h3>
-<select id="moneyType">
-<option value="income">Income</option>
-<option value="expense">Expense</option>
-</select>
-<input id="moneyAmount" type="number" min="1" placeholder="Amount (Rs.)">
-<input id="moneyNote" placeholder="Description">
-<button class="action" onclick="addMoney()">Save Transaction</button>
-</div>
-<div class="card">
-<h3>TRANSACTION HISTORY</h3>
-<div id="moneyList"></div>
-</div>
+<section class="panel hidden" id="money">
+<h2>REAL MONEY TRACKER</h2>
+<form id="moneyForm"><select id="moneyType"><option value="income">Income / ආදායම</option><option value="expense">Expense / වියදම</option></select>
+<div class="row"><input id="moneyAmount" type="number" min="1" placeholder="රුපියල් මුදල" required><input id="moneyNote" placeholder="විස්තරය"></div><button>Record කරන්න</button></form>
+<h2 style="margin-top:18px">Balance: <span id="balance">Rs. 0</span></h2><div id="moneyList"></div>
 </section>
-
-<section id="backup" class="page">
-<div class="card">
-<h2>💾 DATA BACKUP</h2>
-<p>ඔයාගේ App දත්ත JSON ෆයිල් එකක් ලෙස Download කරගන්න.</p>
-<button class="action" onclick="exportData()">Download Backup</button>
-<h3>RESTORE BACKUP</h3>
-<input type="file" id="backupFile" accept=".json">
-<button class="action" onclick="importData()">Restore Data</button>
-<p class="small">Reset කළොත් සියලුම දත්ත මැකෙනවා.</p>
-<button class="action danger" onclick="resetData()">RESET ALL DATA</button>
-</div>
+<section class="panel hidden" id="backup">
+<h2>DATA BACKUP</h2><p class="muted">ඔබේ දත්ත මේ Browser එකේම සුරැකේ. Backup එකක් නිතර Download කර තබාගන්න.</p>
+<div class="row"><button onclick="exportData()">Backup Download</button><label><input type="file" id="importFile" accept="application/json" onchange="importData(event)"></label></div>
+<button class="secondary" style="margin-top:10px" onclick="enableNotifications()">Notifications අවසර ලබාදෙන්න</button>
+<p class="muted" id="notifyStatus"></p>
+<button class="danger" style="margin-top:10px" onclick="resetData()">සියලු දත්ත මකන්න</button>
 </section>
-
-<footer>LIFE QUEST V1 • BUILD YOUR OWN WORLD</footer>
-
+</main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const KEY="lifeQuest_new_v1";
-
-const defaultData={
- xp:0,
- stats:{Energy:0,Love:0,Health:0},
- tasks:[
- {name:"Clean Room",xp:3},
- {name:"Breakfast",xp:1},
- {name:"Lunch",xp:1},
- {name:"Dinner",xp:1},
- {name:"Shower After Work",xp:5},
- {name:"Make Bed",xp:2},
- {name:"Brush Teeth - Morning",xp:2},
- {name:"Brush Teeth - Night",xp:2},
- {name:"Drink Water",xp:3},
- {name:"Walk 15 Minutes",xp:4},
- {name:"Plan Day",xp:3},
- {name:"Prepare for Tomorrow",xp:2}
- ],
- customTasks:[],
- taskHistory:{},
- missions:[],
- money:[],
- locations:[],
- completed:0
-};
-
-let data;
-try{
- data=JSON.parse(localStorage.getItem(KEY))||structuredClone(defaultData);
-}catch(e){data=JSON.parse(JSON.stringify(defaultData))}
-
-function save(){
- localStorage.setItem(KEY,JSON.stringify(data));
- render();
+const KEY='lifeQuestData_v4', CURRENT_KEY='lifeQuestData_v3', OLD_KEY='lifeQuestData_v2';
+const defaultDaily=[
+{id:'room',name:'කාමරය අස් කිරීම',xp:3},
+{id:'breakfast',name:'උදේ ආහාරය ගැනීම',xp:1},
+{id:'lunch',name:'දවල් ආහාරය ගැනීම',xp:1},
+{id:'dinner',name:'රාත්‍රී ආහාරය ගැනීම',xp:1},
+{id:'shower',name:'වැඩ ඇරිලා නෑම',xp:5},
+{id:'sleep',name:'නිදාගැනීම (පැය අනුව XP)',xp:0,sleep:true},
+{id:'bed',name:'ඇඳ සකස් කිරීම',xp:2},
+{id:'teeth-am',name:'උදේ දත් මැදීම',xp:2},
+{id:'teeth-pm',name:'රාත්‍රී දත් මැදීම',xp:2},
+{id:'water',name:'ප්‍රමාණවත් වතුර පානය කිරීම',xp:3},
+{id:'walk',name:'විනාඩි 15ක් ඇවිදීම',xp:4},
+{id:'plan',name:'දවසේ වැඩ සැලසුම් කිරීම',xp:3},
+{id:'tomorrow',name:'හෙට දවසට සූදානම් වීම',xp:2}
+];
+const fresh=()=>({xp:0,attrs:{energy:0,love:0,health:0},paid:{energy:[],love:[],health:[]},missions:[],attributeLog:[],money:[],dailyTasks:defaultDaily.map(x=>({...x})),dailyDone:{},sleepHours:{},notifySeen:[]});
+function load(){
+ try{
+  // v4 is the new map-enabled version. If it does not exist, copy the user's
+  // current v3 data first; do not reset or recalculate XP during migration.
+  let raw=localStorage.getItem(KEY);
+  if(!raw) raw=localStorage.getItem(CURRENT_KEY) || localStorage.getItem(OLD_KEY);
+  let d=raw?JSON.parse(raw):fresh();
+  let merged={...fresh(),...d,
+   xp:Number.isFinite(Number(d.xp))?Number(d.xp):0,
+   attrs:{...fresh().attrs,...(d.attrs||{})},
+   paid:{...fresh().paid,...(d.paid||{})},
+   dailyTasks:Array.isArray(d.dailyTasks)?d.dailyTasks:defaultDaily.map(x=>({...x})),
+   locations:Array.isArray(d.locations)?d.locations:[],
+   mapCenter:d.mapCenter||[7.8731,80.7718]
+  };
+  if(!localStorage.getItem(KEY)) localStorage.setItem(KEY,JSON.stringify(merged));
+  return merged;
+ }catch(e){alert('පැරණි දත්ත කියවීමේ දෝෂයක්. පරණ දත්ත මකා නැත. Backup එකක් තිබේ නම් Restore කරන්න.');return fresh()}
 }
-
-function today(){
- return new Date().toLocaleDateString("en-CA");
-}
-
-function showPage(id,btn){
- document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
- document.getElementById(id).classList.add("active");
- btn.classList.add("active");
- if(id==="mapPage"){
- setTimeout(()=>{initMap();if(map)map.invalidateSize()},200);
- }
-}
-
+let data=load();
+function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+function level(points){return Math.floor(Math.max(0,points)/1000)+1}
+function today(){let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function render(){
- let level=Math.floor(data.xp/1000)+1;
- document.getElementById("level").textContent=level;
- document.getElementById("xp").textContent=data.xp;
- document.getElementById("xpbar").style.width=(data.xp%1000)/10+"%";
- document.getElementById("done").textContent=data.completed;
- let income=data.money.filter(x=>x.type==="income").reduce((a,b)=>a+b.amount,0);
- let expense=data.money.filter(x=>x.type==="expense").reduce((a,b)=>a+b.amount,0);
- document.getElementById("balance").textContent="Rs. "+(income-expense).toLocaleString();
- document.getElementById("income").textContent="Rs. "+income.toLocaleString();
- document.getElementById("expense").textContent="Rs. "+expense.toLocaleString();
-
- document.getElementById("homeStats").innerHTML=Object.entries(data.stats).map(([k,v])=>
- `<p>${k}: <b>${v}</b></p>`).join("");
-
- let completed=data.taskHistory[today()]||[];
- document.getElementById("dailyTasks").innerHTML=data.tasks.map((t,i)=>{
- let done=completed.includes("d"+i);
- return `<div class="item">${t.name} (+${t.xp} XP)
- <button class="action ${done?"secondary":""}" onclick="completeTask('d',${i})">${done?"Done ✓":"Complete"}</button></div>`;
- }).join("")+data.customTasks.map((t,i)=>{
- let done=completed.includes("c"+i);
- return `<div class="item">${t.name} (+${t.xp} XP)
- <button class="action ${done?"secondary":""}" onclick="completeTask('c',${i})">${done?"Done ✓":"Complete"}</button>
- <button class="action danger" onclick="removeTask(${i})">×</button></div>`;
- }).join("");
-
- document.getElementById("customTasks").innerHTML="";
- document.getElementById("missionList").innerHTML=data.missions.map((m,i)=>
- `<div class="item"><b>${m.name}</b><p>${m.desc||""}</p>
- <p class="small">${m.type} | ${m.xp} XP ${m.date||""}</p>
- ${m.done?"<b>Completed ✓</b>":`<button class="action" onclick="completeMission(${i})">Complete</button>`}
- <button class="action danger" onclick="deleteMission(${i})">Delete</button></div>`
- ).join("")||"No missions yet.";
-
- document.getElementById("statsList").innerHTML=Object.entries(data.stats).map(([k,v])=>
- `<div class="item"><b>${k}</b>: ${v} Points</div>`).join("");
-
- document.getElementById("moneyList").innerHTML=data.money.slice().reverse().map(m=>
- `<div class="item">${m.note||"Transaction"} - ${m.type==="income"?"+":"-"} Rs. ${m.amount.toLocaleString()} <span class="small">${m.date}</span></div>`
- ).join("")||"No transactions yet.";
-
- renderLocations();
+ const names={energy:'ENERGY',love:'LOVE',health:'HEALTH'};
+ let html=`<div class="stat"><b>LVL ${level(data.xp)}</b><small>Main XP · ${data.xp.toLocaleString()} XP</small><div class="bar"><i style="width:${Math.max(0,data.xp)%1000/10}%"></i></div></div>`;
+ for(const k of ['energy','love','health']){let p=data.attrs[k]||0;html+=`<div class="stat"><b>LVL ${level(p)}</b><small>${names[k]} · ${p.toLocaleString()} pts</small><div class="bar"><i style="width:${Math.max(0,p)%1000/10}%"></i></div></div>`}
+ document.getElementById('stats').innerHTML=html;
+ renderDaily();renderMissions();
+ document.getElementById('attributeList').innerHTML=(data.attributeLog||[]).slice().reverse().slice(0,20).map(x=>`<div class="entry">${esc(x.note||x.type)} <b class="${x.points>=0?'positive':'negative'}">${x.points>0?'+':''}${x.points}</b><div class="muted">${x.type.toUpperCase()} · ${esc(x.date)}</div></div>`).join('');
+ const bal=(data.money||[]).reduce((s,x)=>s+(x.type==='income'?x.amount:-x.amount),0);
+ document.getElementById('balance').textContent='Rs. '+bal.toLocaleString();
+ document.getElementById('moneyList').innerHTML=(data.money||[]).slice().reverse().map(x=>`<div class="entry">${esc(x.note||x.type)} <b class="${x.type==='income'?'positive':'negative'}">${x.type==='income'?'+':'-'} Rs. ${Number(x.amount).toLocaleString()}</b><div class="muted">${esc(x.date)}</div></div>`).join('')||'<p class="muted">මුදල් සටහන් නැහැ.</p>';
+ document.getElementById('notifyStatus').textContent=('Notification' in window)?(Notification.permission==='granted'?'Notifications අවසර ලබාදී ඇත.':'Notifications සඳහා අවසර ලබාදිය හැක.'): 'මෙම Browser එක Notifications සඳහා සහය නොදක්වයි.';
 }
-
-function completeTask(type,i){
- let day=today();
- if(!data.taskHistory[day])data.taskHistory[day]=[];
- let id=type+i;
- if(data.taskHistory[day].includes(id))return;
- let task=type==="d"?data.tasks[i]:data.customTasks[i];
- if(!task)return;
- data.taskHistory[day].push(id);
- data.xp+=Number(task.xp);
- data.completed++;
- save();
+function renderDaily(){
+ let day=today(),done=data.dailyDone[day]||{};
+ let tasks=data.dailyTasks.map((t,i)=>{
+  let isDone=!!done[t.id], extra=t.sleep?`<div class="row" style="margin-top:7px"><input type="number" min="0" max="24" step="0.5" id="sleepHours" placeholder="නිදාගත් පැය ගණන" value="${data.sleepHours[day]??''}"><button class="small" onclick="completeSleep()">Sleep XP ලබාගන්න</button></div><div class="muted">පැය 1කට XP 1යි. උදා: පැය 6 = XP 6.</div>`:'';
+  return `<div class="entry ${isDone?'done':''}"><div class="taskline"><div class="tasktext"><b class="taskname">${esc(t.name)}</b><div class="muted">${t.sleep?'පැය ගණන අනුව XP':`+${t.xp} XP`}</div></div>${t.sleep?'':`<button class="small" ${isDone?'disabled':''} onclick="completeDaily('${t.id}')">${isDone?'Completed':'Complete'}</button>`}${t.custom?`<button class="small secondary" onclick="deleteDaily('${t.id}')">×</button>`:''}</div>${extra}</div>`;
+ }).join('');
+ document.getElementById('dailyList').innerHTML=tasks+`<p class="muted">අද සම්පූර්ණ කළ Tasks: ${Object.values(done).filter(Boolean).length} / ${data.dailyTasks.length}</p>`;
 }
-
-function addTask(){
- let name=document.getElementById("taskName").value.trim();
- let xp=Number(document.getElementById("taskXP").value);
- if(!name||xp<1)return alert("Task name සහ XP ඇතුළත් කරන්න.");
- data.customTasks.push({name,xp});
- document.getElementById("taskName").value="";
- document.getElementById("taskXP").value="";
- save();
+function completeDaily(id){let day=today();data.dailyDone[day]=data.dailyDone[day]||{};if(data.dailyDone[day][id])return;let t=data.dailyTasks.find(x=>x.id===id);if(!t)return;data.dailyDone[day][id]=true;data.xp+=Number(t.xp)||0;save()}
+function completeSleep(){
+ let h=Number(document.getElementById('sleepHours').value);if(!Number.isFinite(h)||h<0||h>24){alert('නිදාගත් පැය ගණන 0ත් 24ත් අතර ඇතුළත් කරන්න.');return}
+ let day=today(),id='sleep';data.dailyDone[day]=data.dailyDone[day]||{};
+ if(data.dailyDone[day][id]){alert('අද Sleep XP ලබාගෙන අවසන්.');return}
+ let xp=Math.floor(h);data.sleepHours[day]=h;data.dailyDone[day][id]=true;data.xp+=xp;save();alert(`පැය ${h} සඳහා XP ${xp} ලැබුණා.`);
 }
-
-function removeTask(i){
- if(confirm("Delete this task?")){data.customTasks.splice(i,1);save()}
+function renderMissions(){
+ let now=new Date();
+ document.getElementById('missionList').innerHTML=data.missions.slice().reverse().map((m,rev)=>{
+  let i=data.missions.length-1-rev,deadline=m.date?(m.time?new Date(m.date+'T'+m.time):new Date(m.date+'T23:59:59')):null;
+  let status=m.done?'Completed':(deadline&&deadline<now?'Overdue':'Upcoming');
+  let when=[m.date,m.time].filter(Boolean).join(' · ');
+  let cat={general:'General',energy:'Energy',love:'Love',health:'Health'}[m.category||'general'];
+  return `<div class="entry"><b>${esc(m.name)}</b><span class="pill">${cat}</span><div class="muted">${esc(m.task||'')}${when?' · '+esc(when):''}</div><div class="muted">${m.xp} Main XP${m.category&&m.category!=='general'?` · ${m.points||0} ${cat} Points`:''} · ${'★'.repeat(m.stars||5)}${'☆'.repeat(5-(m.stars||5))} · <span class="${status==='Overdue'?'negative':status==='Completed'?'positive':''}">${status}</span></div>${m.done?'':`<button class="small" style="margin-top:7px" onclick="completeMission(${i})">Complete Mission</button>`}</div>`;
+ }).join('')||'<p class="muted">තවම Missions නැහැ.</p>';
 }
-
-function addMission(){
- let name=document.getElementById("missionName").value.trim();
- let xp=Number(document.getElementById("missionXP").value);
- if(!name||xp<1)return alert("Mission name සහ XP ඇතුළත් කරන්න.");
- data.missions.push({
- name,
- desc:document.getElementById("missionDesc").value,
- type:document.getElementById("missionType").value,
- xp,
- date:document.getElementById("missionDate").value,
- done:false
+function applyAttribute(k,pts){
+ let old=level(data.attrs[k]||0);data.attrs[k]=(data.attrs[k]||0)+pts;let now=level(data.attrs[k]);data.paid[k]=data.paid[k]||[];
+ for(let l=old+1;l<=now;l++){if(!data.paid[k].includes(l)){data.xp+=1000;data.paid[k].push(l)}}
+}
+document.getElementById('missionCategory').addEventListener('change',e=>document.getElementById('attributeRewardRow').classList.toggle('hidden',e.target.value==='general'));
+document.getElementById('missionForm').addEventListener('submit',e=>{
+ e.preventDefault();let category=missionCategory.value;
+ data.missions.push({name:missionName.value.trim(),task:missionTask.value.trim(),category,xp:Math.max(0,+missionXp.value||0),points:category==='general'?0:Math.max(0,+missionPoints.value||0),date:missionDate.value,time:missionTime.value,stars:+missionStars.value,done:false,createdAt:Date.now()});
+ e.target.reset();missionXp.value=100;missionStars.value=5;missionCategory.value='general';document.getElementById('attributeRewardRow').classList.add('hidden');save();
+});
+function completeMission(i){let m=data.missions[i];if(!m||m.done)return;m.done=true;data.xp+=Number(m.xp)||0;if(m.category&&m.category!=='general')applyAttribute(m.category,Number(m.points)||0);save()}
+document.getElementById('dailyForm').addEventListener('submit',e=>{e.preventDefault();let id='custom-'+Date.now();data.dailyTasks.push({id,name:dailyName.value.trim(),xp:Math.max(0,+dailyReward.value||0),custom:true});dailyName.value='';dailyReward.value=2;save()});
+function deleteDaily(id){if(confirm('මේ Daily Task එක ඉවත් කරන්නද?')){data.dailyTasks=data.dailyTasks.filter(x=>x.id!==id);save()}}
+document.getElementById('attributeForm').addEventListener('submit',e=>{e.preventDefault();let k=attribute.value,pts=+attributePoints.value;if(!Number.isFinite(pts)||pts===0)return;applyAttribute(k,pts);data.attributeLog.push({type:k,points:pts,note:attributeNote.value,date:new Date().toLocaleString()});attributePoints.value=100;attributeNote.value='';save()});
+document.getElementById('moneyForm').addEventListener('submit',e=>{e.preventDefault();data.money.push({type:moneyType.value,amount:+moneyAmount.value,note:moneyNote.value,date:new Date().toLocaleString()});moneyAmount.value='';moneyNote.value='';save()});
+function showTab(id){['daily','map','missions','attributes','money','backup'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id));document.querySelectorAll('.tabs button').forEach((b,i)=>b.classList.toggle('secondary',['daily','map','missions','attributes','money','backup'][i]!==id));if(id==='map')setTimeout(initMap,120)}
+function exportData(){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=u;a.download='life-quest-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function importData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d.attrs||!d.missions)throw Error();data={...fresh(),...d,dailyTasks:Array.isArray(d.dailyTasks)?d.dailyTasks:defaultDaily.map(x=>({...x}))};save();alert('Backup restore වුණා.')}catch(err){alert('Backup file එක නිවැරදි නැහැ.')}};r.readAsText(f)}
+function resetData(){if(confirm('සියලුම LIFE QUEST දත්ත මකන්නද?')){data=fresh();save()}}
+async function enableNotifications(){if(!('Notification'in window)){alert('මෙම Browser එක Notifications සඳහා සහය නොදක්වයි.');return}let p=await Notification.requestPermission();render();if(p==='granted')alert('Notifications අවසර ලැබුණා. Mission Reminder සඳහා App එක open තබන්න.')}
+function checkReminders(){
+ if(!('Notification'in window)||Notification.permission!=='granted')return;
+ let now=Date.now();
+ data.missions.forEach((m,i)=>{if(m.done||!m.date||!m.time)return;let due=new Date(m.date+'T'+m.time).getTime(),key='m'+i+'-'+m.date+'-'+m.time;
+  if(due<=now&&due>now-60000&&!data.notifySeen.includes(key)){new Notification('LIFE QUEST Reminder',{body:m.name});data.notifySeen.push(key);localStorage.setItem(KEY,JSON.stringify(data))}
  });
- document.getElementById("missionName").value="";
- document.getElementById("missionDesc").value="";
- document.getElementById("missionXP").value="";
- save();
 }
 
-function completeMission(i){
- let m=data.missions[i];
- if(!m||m.done)return;
- m.done=true;
- data.xp+=m.xp;
- if(m.type!=="General")data.stats[m.type]+=1;
- data.completed++;
- save();
-}
-
-function deleteMission(i){
- if(confirm("Delete mission?")){data.missions.splice(i,1);save()}
-}
-
-function addStat(){
- let type=document.getElementById("statType").value;
- let points=Number(document.getElementById("statPoints").value);
- if(!points)return alert("Points ඇතුළත් කරන්න.");
- data.stats[type]+=points;
- document.getElementById("statPoints").value="";
- document.getElementById("statReason").value="";
- save();
-}
-
-function addMoney(){
- let amount=Number(document.getElementById("moneyAmount").value);
- if(amount<=0)return alert("Valid amount එකක් ඇතුළත් කරන්න.");
- data.money.push({
- type:document.getElementById("moneyType").value,
- amount,
- note:document.getElementById("moneyNote").value,
- date:today()
- });
- document.getElementById("moneyAmount").value="";
- document.getElementById("moneyNote").value="";
- save();
-}
-
-function exportData(){
- let blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
- let a=document.createElement("a");
- a.href=URL.createObjectURL(blob);
- a.download="LIFE_QUEST_BACKUP.json";
- a.click();
- URL.revokeObjectURL(a.href);
-}
-
-function importData(){
- let file=document.getElementById("backupFile").files[0];
- if(!file)return alert("Backup file එක තෝරන්න.");
- let reader=new FileReader();
- reader.onload=()=>{
- try{
- let imported=JSON.parse(reader.result);
- if(!imported.xp===undefined)throw new Error();
- if(!confirm("දැනට ඇති දත්ත වෙනුවට Backup දත්ත Restore කරන්නද?"))return;
- data=imported;
- save();
- alert("Backup restored!");
- }catch(e){alert("Invalid backup file.")}
- };
- reader.readAsText(file);
-}
-
-function resetData(){
- if(!confirm("සියලුම LIFE QUEST දත්ත මකන්නද? මෙය ආපසු හැරවිය නොහැක."))return;
- if(!confirm("අවසාන තහවුරු කිරීම: සියල්ල මකන්නද?"))return;
- data=JSON.parse(JSON.stringify(defaultData));
- save();
-}
-
-
-let map=null;
-let markers=[];
-let gpsMarker=null;
-let routeLayer=null;
-let selectedLocation=null;
-let watchId=null;
-let currentPosition=null;
-let lastRouteTime=0;
-
-const icons={
- Home:"🏠",
- Girlfriend:"❤️",
- Job:"💼",
- Business:"🏢",
- Mission:"🎯",
- Favorite:"⭐",
- Custom:"📍"
-};
-
+// ---------------- LIFE QUEST MAP V2 ----------------
+let map=null, markerLayer=null, routeLayer=null, playerMarker=null, mapReady=false, selectedDestination=null, gpsWatchId=null, lastRouteAt=0;
+const mapIcons={home:'🏠',love:'❤️',mission:'🎯',job:'💼',business:'🏢',favorite:'⭐',custom:'📍'};
+function mapMessage(message){const el=document.getElementById('mapStatus');if(el)el.textContent=message}
 function initMap(){
- if(map){
-  map.invalidateSize();
-  return;
- }
-
- map=L.map("map").setView([7.8731,80.7718],8);
-
- // GTA Dark Map Style
- L.tileLayer(
- "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
- {
-  subdomains:"abcd",
-  maxZoom:20,
-  attribution:"© OpenStreetMap © CARTO"
- }).addTo(map);
-
- map.on("click",e=>{
-  saveNewLocation(e.latlng.lat,e.latlng.lng);
- });
-
- renderLocations();
+ if(mapReady){setTimeout(()=>map.invalidateSize(),100);return}
+ if(!window.L){document.getElementById('lifeMap').innerHTML='<p style="padding:20px">Map library load වුණේ නැහැ. Internet connection එක පරීක්ෂා කරන්න.</p>';mapMessage('Map library එක load වුණේ නැහැ.');return}
+ map=L.map('lifeMap',{zoomControl:true,preferCanvas:true}).setView(data.mapCenter||[7.8731,80.7718],7);
+ L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20,attribution:'&copy; OpenStreetMap &copy; CARTO'}).addTo(map);
+ markerLayer=L.layerGroup().addTo(map);
+ map.on('click',e=>openLocationForm(null,e.latlng.lat,e.latlng.lng));
+ map.on('moveend',()=>{if(map){data.mapCenter=map.getCenter().toArray();try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}});
+ mapReady=true;renderLocations();mapMessage('Dark Open World Map සූදානම්. Map එක touch කරලා marker එකක් එකතු කරන්න.');
 }
-
-function saveNewLocation(lat,lng){
- let name=prompt("Location Name:");
- if(!name)return;
-
- let type=prompt(
- "Home, Girlfriend, Job, Business, Mission, Favorite, Custom",
- "Custom"
- );
-
- if(!icons[type])type="Custom";
-
- let description=prompt("Description (optional):")||"";
-
- data.locations.push({
-  id:"loc-"+Date.now(),
-  name:name,
-  type:type,
-  description:description,
-  lat:lat,
-  lng:lng
- });
-
- save();
-}
-
+function fitSriLanka(){if(!mapReady)initMap();if(map)setTimeout(()=>map.fitBounds([[5.85,79.45],[10.05,82.05]],{padding:[15,15]}),120)}
+function fitAllLocations(){if(!mapReady)initMap();if(!map)return;let pts=(data.locations||[]).filter(x=>Number.isFinite(+x.lat)&&Number.isFinite(+x.lng)).map(x=>[+x.lat,+x.lng]);if(playerMarker)pts.push(playerMarker.getLatLng());if(!pts.length){fitSriLanka();return}if(pts.length===1)map.setView(pts[0],15);else map.fitBounds(pts,{padding:[35,35],maxZoom:15})}
+function markerIcon(type){let icon=mapIcons[type]||mapIcons.custom;return L.divIcon({className:'',html:`<div class="lq-marker"><span>${icon}</span></div>`,iconSize:[34,34],iconAnchor:[17,32],popupAnchor:[0,-28]})}
 function renderLocations(){
- if(!document.getElementById("locations"))return;
-
- let search=(document.getElementById("locationSearch")?.value||"").toLowerCase();
-
- let filtered=data.locations.filter(l=>
-  l.name.toLowerCase().includes(search)||
-  l.type.toLowerCase().includes(search)
- );
-
- document.getElementById("locations").innerHTML=
- filtered.map(l=>{
-  let i=data.locations.indexOf(l);
-  return `
-  <div class="item">
-   ${icons[l.type]||"📍"} <b>${escapeHTML(l.name)}</b>
-   <p class="small">${escapeHTML(l.description||"")}</p>
-   <button class="action" onclick="goToLocation(${i})">Route</button>
-   <button class="action secondary" onclick="editLocation(${i})">Edit</button>
-   <button class="action danger" onclick="deleteLocation(${i})">Delete</button>
-  </div>`;
- }).join("")||"No locations found.";
-
- if(!map)return;
-
- markers.forEach(m=>map.removeLayer(m));
- markers=[];
-
- data.locations.forEach((l,i)=>{
-  let marker=L.marker([l.lat,l.lng]).addTo(map);
-
-  marker.bindPopup(`
-   <b>${icons[l.type]||"📍"} ${escapeHTML(l.name)}</b>
-   <br>
-   <button onclick="goToLocation(${i})">SET GPS</button>
-   <button onclick="editLocation(${i})">EDIT</button>
-  `);
-
-  markers.push(marker);
- });
+ if(!mapReady)return;markerLayer.clearLayers();
+ (data.locations||[]).forEach(loc=>{let m=L.marker([+loc.lat,+loc.lng],{icon:markerIcon(loc.type)}).addTo(markerLayer);let safeName=esc(loc.name),safeDesc=esc(loc.description||'');m.bindPopup(`<b>${mapIcons[loc.type]||'📍'} ${safeName}</b><div style="font-size:12px;margin:5px 0">${safeDesc}</div><button onclick="setDestination('${loc.id}')">🟡 SET GPS</button><button class="secondary" onclick="editLocation('${loc.id}')">Edit</button><button class="danger" onclick="deleteLocation('${loc.id}')">Delete</button>`)});
+ const search=(document.getElementById('locationSearch')?.value||'').trim().toLowerCase();
+ const found=(data.locations||[]).filter(l=>!search||(`${l.name} ${l.type} ${l.description||''}`).toLowerCase().includes(search));
+ document.getElementById('locationList').innerHTML=found.map(l=>`<div class="entry"><b>${mapIcons[l.type]||'📍'} ${esc(l.name)}</b><span class="pill">${esc(l.type)}</span><div class="map-tools"><button class="small" onclick="focusLocation('${l.id}')">View</button><button class="small" onclick="setDestination('${l.id}')">SET GPS</button><button class="small secondary" onclick="editLocation('${l.id}')">Edit</button><button class="small danger" onclick="deleteLocation('${l.id}')">Delete</button></div>${l.distance?`<div class="muted">Route: ${l.distance} km · approx. ${l.duration} min</div>`:''}</div>`).join('')||'<p class="muted">ගැළපෙන Location එකක් නැහැ. Map එක touch කරලා එකතු කරන්න.</p>';
 }
+function focusLocation(id){let l=data.locations.find(x=>x.id===id);if(!l)return;if(!mapReady)initMap();map.setView([l.lat,l.lng],16);}
+function startAddLocation(){if(!mapReady)initMap();mapMessage('Location එකක් එකතු කිරීමට Map එකේ අවශ්‍ය තැන touch කරන්න.');alert('Map එකේ ඔබට අවශ්‍ය තැන touch/click කරන්න. එවිට Location එක save කරන්න පුළුවන්.')}
+function openLocationForm(existing,lat,lng){let loc=existing||{};let name=prompt('Location එකේ නම:',loc.name||'');if(name===null)return;if(!name.trim()){alert('නමක් ඇතුළත් කරන්න.');return}let type=prompt('වර්ගය තෝරන්න: home / love / mission / job / business / favorite / custom',loc.type||'custom');if(type===null)return;type=type.toLowerCase().trim();if(!Object.keys(mapIcons).includes(type))type='custom';let description=prompt('විස්තරයක් (අවශ්‍ය නම්):',loc.description||'');if(description===null)return;if(existing){loc.name=name.trim();loc.type=type;loc.description=description.trim()}else{data.locations.push({id:'loc-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name:name.trim(),type,description:description.trim(),lat,lng})}save();if(mapReady){renderLocations();if(!existing)map.setView([lat,lng],Math.max(map.getZoom(),14))}mapMessage('Location එක save කළා.')}
+function editLocation(id){let l=data.locations.find(x=>x.id===id);if(!l)return;openLocationForm(l,l.lat,l.lng)}
+function deleteLocation(id){if(!confirm('මේ Location එක ඉවත් කරන්නද?'))return;data.locations=data.locations.filter(x=>x.id!==id);if(selectedDestination===id)clearRoute();save();renderLocations();mapMessage('Location එක ඉවත් කළා.')}
+function updatePlayer(lat,lng){if(!mapReady)initMap();if(!map)return;let ll=[lat,lng];if(playerMarker)playerMarker.setLatLng(ll);else playerMarker=L.marker(ll,{title:'ඔබ සිටින තැන'}).addTo(map).bindPopup('📍 ඔබ සිටින තැන');}
+function locateMe(){if(!navigator.geolocation){alert('මෙම Browser එක GPS සඳහා සහය නොදක්වයි.');return}mapMessage('GPS Location ලබාගනිමින්...');navigator.geolocation.getCurrentPosition(pos=>{let lat=pos.coords.latitude,lng=pos.coords.longitude;updatePlayer(lat,lng);map.setView([lat,lng],16);playerMarker.openPopup();mapMessage(`ඔබගේ GPS ලැබුණා. Accuracy: ආසන්න ${Math.round(pos.coords.accuracy)} m`)},err=>{mapMessage('GPS ලබාගැනීම අසාර්ථකයි.');alert('GPS Location ලබාගන්න බැරි වුණා. Browser Location Permission ලබාදී නැවත උත්සාහ කරන්න.')},{enableHighAccuracy:true,timeout:20000,maximumAge:5000})}
+function toggleGpsTracking(){if(gpsWatchId!==null){navigator.geolocation.clearWatch(gpsWatchId);gpsWatchId=null;document.getElementById('trackButton').textContent='▶ Live GPS ආරම්භ කරන්න';mapMessage('Live GPS නතර කළා.');return}if(!navigator.geolocation){alert('GPS සහය නැහැ.');return}gpsWatchId=navigator.geolocation.watchPosition(pos=>{let lat=pos.coords.latitude,lng=pos.coords.longitude;updatePlayer(lat,lng);mapMessage(`Live GPS ක්‍රියාත්මකයි · Accuracy ${Math.round(pos.coords.accuracy)} m`);if(selectedDestination&&Date.now()-lastRouteAt>15000){lastRouteAt=Date.now();drawRoute(lat,lng,selectedDestination,false)}},()=>mapMessage('GPS signal එක නැතිවුණා. Permission සහ GPS පරීක්ෂා කරන්න.'),{enableHighAccuracy:true,maximumAge:3000,timeout:20000});document.getElementById('trackButton').textContent='■ Live GPS නතර කරන්න'}
+async function drawRoute(lat,lng,id,zoom=true){let dest=data.locations.find(x=>x.id===id);if(!dest)return;try{let url=`https://router.project-osrm.org/route/v1/driving/${lng},${lat};${dest.lng},${dest.lat}?overview=full&geometries=geojson`;let res=await fetch(url);if(!res.ok)throw Error('route');let json=await res.json();if(!json.routes||!json.routes.length)throw Error('route');if(routeLayer)map.removeLayer(routeLayer);routeLayer=L.geoJSON(json.routes[0].geometry,{style:{color:'#ffd400',weight:6,opacity:.96}}).addTo(map);dest.distance=(json.routes[0].distance/1000).toFixed(1);dest.duration=Math.round(json.routes[0].duration/60);if(zoom)map.fitBounds(routeLayer.getBounds(),{padding:[30,30]});renderLocations();mapMessage(`කහ Route එක සූදානම් · ${dest.distance} km · ආසන්න ${dest.duration} min`)}catch(e){mapMessage('Route එක ලබාගැනීමට නොහැකි වුණා. Internet හෝ routing සේවාව පරීක්ෂා කරන්න.');if(zoom)alert('Route එක ලබාගන්න බැරි වුණා. Internet හෝ routing සේවාව පසුව නැවත උත්සාහ කරන්න.')}}
+function setDestination(id){let dest=data.locations.find(x=>x.id===id);if(!dest)return;selectedDestination=id;if(!navigator.geolocation){alert('GPS සඳහා Browser එක සහය නොදක්වයි.');return}mapMessage('ඔබගේ GPS සහ මාර්ගය සකස් කරමින්...');navigator.geolocation.getCurrentPosition(pos=>{let lat=pos.coords.latitude,lng=pos.coords.longitude;updatePlayer(lat,lng);drawRoute(lat,lng,id,true)},()=>{mapMessage('GPS ලබාගත නොහැකි වුණා.');alert('GPS Location ලබාගන්න බැරි වුණා. Location permission ලබාදෙන්න.')},{enableHighAccuracy:true,timeout:20000,maximumAge:5000})}
+function clearRoute(){if(routeLayer&&map)map.removeLayer(routeLayer);routeLayer=null;selectedDestination=null;mapMessage('Route එක ඉවත් කළා.')}
 
-function escapeHTML(s){
- return String(s).replace(/[&<>"']/g,c=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
- }[c]));
-}
-
-function addLocation(){
- if(!map)initMap();
- let center=map.getCenter();
- saveNewLocation(center.lat,center.lng);
-}
-
-function editLocation(i){
- let l=data.locations[i];
- if(!l)return;
-
- let name=prompt("Change Location Name:",l.name);
- if(name===null)return;
-
- let type=prompt(
- "Home, Girlfriend, Job, Business, Mission, Favorite, Custom",
- l.type
- );
-
- if(type===null)return;
- if(!icons[type])type="Custom";
-
- let description=prompt("Description:",l.description||"");
- if(description===null)return;
-
- l.name=name.trim()||l.name;
- l.type=type;
- l.description=description;
-
- save();
-}
-
-function deleteLocation(i){
- if(!confirm("Delete this Location?"))return;
-
- data.locations.splice(i,1);
-
- if(selectedLocation===i){
-  clearRoute();
-  selectedLocation=null;
- }
-
- save();
-}
-
-function getGPS(){
- if(!navigator.geolocation){
-  alert("GPS not supported.");
-  return;
- }
-
- if(watchId!==null){
-  navigator.geolocation.clearWatch(watchId);
-  watchId=null;
-  alert("Live GPS Tracking stopped.");
-  return;
- }
-
- watchId=navigator.geolocation.watchPosition(
- position=>{
-  currentPosition=[
-   position.coords.latitude,
-   position.coords.longitude
-  ];
-
-  if(!map)initMap();
-
-  if(gpsMarker){
-   gpsMarker.setLatLng(currentPosition);
-  }else{
-   gpsMarker=L.marker(currentPosition)
-    .addTo(map)
-    .bindPopup("📍 YOU ARE HERE");
-  }
-
-  if(!selectedLocation){
-   map.setView(currentPosition,16);
-  }
-
-  if(selectedLocation!==null &&
-     Date.now()-lastRouteTime>10000){
-   drawRoute();
-  }
- },
- error=>{
-  alert("GPS Permission Allow කරන්න සහ Phone Location ON කරන්න.");
-  if(watchId!==null){
-   navigator.geolocation.clearWatch(watchId);
-   watchId=null;
-  }
- },
- {
-  enableHighAccuracy:true,
-  maximumAge:3000,
-  timeout:20000
- }
- );
-
- alert("Live GPS Tracking Started!");
-}
-
-function goToLocation(i){
- if(!data.locations[i])return;
-
- selectedLocation=i;
-
- if(!currentPosition){
-  navigator.geolocation.getCurrentPosition(
-   pos=>{
-    currentPosition=[
-     pos.coords.latitude,
-     pos.coords.longitude
-    ];
-    drawRoute();
-   },
-   ()=>alert("GPS Permission Allow කරන්න."),
-   {enableHighAccuracy:true}
-  );
- }else{
-  drawRoute();
- }
-}
-
-async function drawRoute(){
- if(selectedLocation===null||!currentPosition)return;
-
- let destination=data.locations[selectedLocation];
- if(!destination)return;
-
- let start=currentPosition;
- let end=[destination.lat,destination.lng];
-
- let url=
- `https://router.project-osrm.org/route/v1/driving/${start[1]},${start[0]};${end[1]},${end[0]}?overview=full&geometries=geojson`;
-
- try{
-  let response=await fetch(url);
-  let result=await response.json();
-
-  if(!result.routes||!result.routes.length){
-   alert("Route not found.");
-   return;
-  }
-
-  if(routeLayer)map.removeLayer(routeLayer);
-
-  routeLayer=L.geoJSON(result.routes[0].geometry,{
-   style:{
-    color:"#ffd000",
-    weight:7,
-    opacity:0.95
-   }
-  }).addTo(map);
-
-  let km=(result.routes[0].distance/1000).toFixed(1);
-  let minutes=Math.round(result.routes[0].duration/60);
-
-  destination.distance=km;
-  destination.duration=minutes;
-
-  lastRouteTime=Date.now();
-
-  map.fitBounds(routeLayer.getBounds(),{
-   padding:[30,30]
-  });
-
-  renderLocations();
-
- }catch(error){
-  console.log(error);
- }
-}
-
-function clearRoute(){
- if(routeLayer&&map){
-  map.removeLayer(routeLayer);
- }
-
- routeLayer=null;
- selectedLocation=null;
- lastRouteTime=0;
-}
-
-function stopGPS(){
- if(watchId!==null){
-  navigator.geolocation.clearWatch(watchId);
-  watchId=null;
- }
-}
-
-let markers=[];
-let gpsMarker=null;
-let routeLayer=null;
-let selectedLocation=null;
-
-const icons={
- Home:"🏠",
- Girlfriend:"❤️",
- Job:"💼",
- Business:"🏢",
- Mission:"🎯",
- Favorite:"⭐",
- Custom:"📍"
-};
-
-function initMap(){
- if(map)return;
- map=L.map("map").setView([7.8731,80.7718],8);
- L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
- maxZoom:19,
- attribution:"© OpenStreetMap contributors"
- }).addTo(map);
-
- map.on("click",e=>{
- let name=prompt("Location name එක ඇතුළත් කරන්න:");
- if(!name)return;
- let type=prompt("Category: Home, Girlfriend, Job, Business, Mission, Favorite, Custom","Custom")||"Custom";
- if(!icons[type])type="Custom";
- data.locations.push({
- name,type,lat:e.latlng.lat,lng:e.latlng.lng
- });
- save();
- });
-
- renderLocations();
-}
-
-function renderLocations(){
- let box=document.getElementById("locations");
- if(box){
- box.innerHTML=data.locations.map((l,i)=>
- `<div class="item">${icons[l.type]||"📍"} <b>${l.name}</b>
- <button class="action" onclick="goToLocation(${i})">Route</button>
- <button class="action danger" onclick="deleteLocation(${i})">×</button></div>`
- ).join("")||"No saved locations.";
- }
- if(map){
- markers.forEach(m=>map.removeLayer(m));
- markers=[];
- data.locations.forEach((l,i)=>{
- let marker=L.marker([l.lat,l.lng]).addTo(map);
- marker.bindPopup(`<b>${icons[l.type]||"📍"} ${escapeHTML(l.name)}</b><br><button onclick="goToLocation(${i})">Route Here</button>`);
- markers.push(marker);
- });
- }
-}
-
-function escapeHTML(s){
- return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
-
-function addLocation(){
- if(!map){initMap()}
- let name=prompt("Location name:");
- if(!name)return;
- let type=prompt("Category: Home, Girlfriend, Job, Business, Mission, Favorite, Custom","Custom")||"Custom";
- if(!icons[type])type="Custom";
- let center=map.getCenter();
- data.locations.push({name,type,lat:center.lat,lng:center.lng});
- save();
-}
-
-function deleteLocation(i){
- if(confirm("මෙම Location එක Delete කරන්නද?")){
- data.locations.splice(i,1);
- save();
- }
-}
-
-function getGPS(){
- if(!navigator.geolocation)return alert("GPS not supported.");
- navigator.geolocation.getCurrentPosition(pos=>{
- let lat=pos.coords.latitude,lng=pos.coords.longitude;
- if(!map)initMap();
- if(gpsMarker)map.removeLayer(gpsMarker);
- gpsMarker=L.marker([lat,lng]).addTo(map).bindPopup("📍 My Current Location").openPopup();
- map.setView([lat,lng],15);
- },err=>{
- alert("Location ලබාගන්න බැරි වුණා. Browser Location Permission සහ Phone GPS ON කරන්න.");
- },{enableHighAccuracy:true,timeout:15000});
-}
-
-function goToLocation(i){
- if(!map)initMap();
- let l=data.locations[i];
- if(!l)return;
- selectedLocation=i;
- map.setView([l.lat,l.lng],14);
- if(!navigator.geolocation)return alert("GPS not supported.");
- navigator.geolocation.getCurrentPosition(pos=>{
- let start=[pos.coords.longitude,pos.coords.latitude];
- let end=[l.lng,l.lat];
- let url=`https://router.project-osrm.org/route/v1/driving/${start[0]},${start[1]};${end[0]},${end[1]}?overview=full&geometries=geojson`;
- fetch(url).then(r=>r.json()).then(result=>{
- if(!result.routes||!result.routes.length)return alert("Route එක හොයාගන්න බැරි වුණා.");
- if(routeLayer)map.removeLayer(routeLayer);
- routeLayer=L.geoJSON(result.routes[0].geometry,{
- style:{color:"#ffd000",weight:6,opacity:0.9}
- }).addTo(map);
- map.fitBounds(routeLayer.getBounds(),{padding:[25,25]});
- let km=(result.routes[0].distance/1000).toFixed(1);
- alert("Distance: "+km+" km");
- }).catch(()=>alert("Route ලබාගැනීමට Internet අවශ්‍යයි."));
- },()=>alert("GPS Location Permission Allow කරන්න."),{enableHighAccuracy:true});
-}
-
-function clearRoute(){
- if(routeLayer&&map){map.removeLayer(routeLayer);routeLayer=null}
-}
-
-render();
+render();checkReminders();setInterval(checkReminders,30000);
 </script>
-</body>
-</html>
+</body></html>
