@@ -146,6 +146,164 @@ input, select, textarea, button {
     flex: 1;
   }
 }
+  /* LIFE QUEST - FINAL PHONE SIZE FIX */
+
+html, body {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: hidden !important;
+  margin: 0 !important;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box !important;
+}
+
+main {
+  width: 100% !important;
+  max-width: 100% !important;
+  padding: 8px !important;
+  margin: 0 auto !important;
+  gap: 9px !important;
+}
+
+.panel {
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 11px !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+}
+
+header {
+  padding: 13px !important;
+}
+
+h1 {
+  font-size: 20px !important;
+}
+
+h2 {
+  font-size: 15px !important;
+  margin-bottom: 9px !important;
+}
+
+h3 {
+  font-size: 14px !important;
+}
+
+p, .muted {
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+}
+
+.stats {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 7px !important;
+}
+
+.stat {
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 9px !important;
+}
+
+.stat b {
+  font-size: 15px !important;
+}
+
+.stat small {
+  font-size: 11px !important;
+}
+
+.tabs {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  overflow: visible !important;
+}
+
+.tabs button {
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 9px 3px !important;
+  font-size: 11px !important;
+  white-space: normal !important;
+}
+
+button {
+  font-size: 12px !important;
+  padding: 10px 7px !important;
+  min-width: 0 !important;
+}
+
+input, select, textarea {
+  width: 100% !important;
+  min-width: 0 !important;
+  font-size: 13px !important;
+  padding: 9px !important;
+}
+
+.row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+
+.row > * {
+  flex: 1 1 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+.entry {
+  padding: 9px 0 !important;
+  min-width: 0 !important;
+  overflow-wrap: anywhere !important;
+}
+
+.taskline {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+
+.taskline .tasktext {
+  flex: 1 1 100% !important;
+}
+
+.taskline button {
+  flex: 1 !important;
+}
+
+#lifeMap {
+  width: 100% !important;
+  height: 48vh !important;
+  min-height: 260px !important;
+  max-height: 420px !important;
+}
+
+.map-tools {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+}
+
+.map-tools button {
+  min-width: 0 !important;
+  font-size: 11px !important;
+}
+
+@media (max-width: 400px) {
+  .stats {
+    grid-template-columns: 1fr !important;
+  }
+
+  .tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
 </style>
 </head>
 <body>
