@@ -98,6 +98,7 @@ footer{text-align:center;color:#8292a5;padding:25px}
 </div>
 <div class="card">
 <h3>📍 SAVED LOCATIONS</h3>
+<input id="locationSearch" placeholder="🔎 Search Locations..." oninput="renderLocations()">
 <div id="locations"></div>
 </div>
 </section>
@@ -408,7 +409,316 @@ function resetData(){
  save();
 }
 
+
 let map=null;
+let markers=[];
+let gpsMarker=null;
+let routeLayer=null;
+let selectedLocation=null;
+let watchId=null;
+let currentPosition=null;
+let lastRouteTime=0;
+
+const icons={
+ Home:"🏠",
+ Girlfriend:"❤️",
+ Job:"💼",
+ Business:"🏢",
+ Mission:"🎯",
+ Favorite:"⭐",
+ Custom:"📍"
+};
+
+function initMap(){
+ if(map){
+  map.invalidateSize();
+  return;
+ }
+
+ map=L.map("map").setView([7.8731,80.7718],8);
+
+ // GTA Dark Map Style
+ L.tileLayer(
+ "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",
+ {
+  subdomains:"abcd",
+  maxZoom:20,
+  attribution:"© OpenStreetMap © CARTO"
+ }).addTo(map);
+
+ map.on("click",e=>{
+  saveNewLocation(e.latlng.lat,e.latlng.lng);
+ });
+
+ renderLocations();
+}
+
+function saveNewLocation(lat,lng){
+ let name=prompt("Location Name:");
+ if(!name)return;
+
+ let type=prompt(
+ "Home, Girlfriend, Job, Business, Mission, Favorite, Custom",
+ "Custom"
+ );
+
+ if(!icons[type])type="Custom";
+
+ let description=prompt("Description (optional):")||"";
+
+ data.locations.push({
+  id:"loc-"+Date.now(),
+  name:name,
+  type:type,
+  description:description,
+  lat:lat,
+  lng:lng
+ });
+
+ save();
+}
+
+function renderLocations(){
+ if(!document.getElementById("locations"))return;
+
+ let search=(document.getElementById("locationSearch")?.value||"").toLowerCase();
+
+ let filtered=data.locations.filter(l=>
+  l.name.toLowerCase().includes(search)||
+  l.type.toLowerCase().includes(search)
+ );
+
+ document.getElementById("locations").innerHTML=
+ filtered.map(l=>{
+  let i=data.locations.indexOf(l);
+  return `
+  <div class="item">
+   ${icons[l.type]||"📍"} <b>${escapeHTML(l.name)}</b>
+   <p class="small">${escapeHTML(l.description||"")}</p>
+   <button class="action" onclick="goToLocation(${i})">Route</button>
+   <button class="action secondary" onclick="editLocation(${i})">Edit</button>
+   <button class="action danger" onclick="deleteLocation(${i})">Delete</button>
+  </div>`;
+ }).join("")||"No locations found.";
+
+ if(!map)return;
+
+ markers.forEach(m=>map.removeLayer(m));
+ markers=[];
+
+ data.locations.forEach((l,i)=>{
+  let marker=L.marker([l.lat,l.lng]).addTo(map);
+
+  marker.bindPopup(`
+   <b>${icons[l.type]||"📍"} ${escapeHTML(l.name)}</b>
+   <br>
+   <button onclick="goToLocation(${i})">SET GPS</button>
+   <button onclick="editLocation(${i})">EDIT</button>
+  `);
+
+  markers.push(marker);
+ });
+}
+
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
+}
+
+function addLocation(){
+ if(!map)initMap();
+ let center=map.getCenter();
+ saveNewLocation(center.lat,center.lng);
+}
+
+function editLocation(i){
+ let l=data.locations[i];
+ if(!l)return;
+
+ let name=prompt("Change Location Name:",l.name);
+ if(name===null)return;
+
+ let type=prompt(
+ "Home, Girlfriend, Job, Business, Mission, Favorite, Custom",
+ l.type
+ );
+
+ if(type===null)return;
+ if(!icons[type])type="Custom";
+
+ let description=prompt("Description:",l.description||"");
+ if(description===null)return;
+
+ l.name=name.trim()||l.name;
+ l.type=type;
+ l.description=description;
+
+ save();
+}
+
+function deleteLocation(i){
+ if(!confirm("Delete this Location?"))return;
+
+ data.locations.splice(i,1);
+
+ if(selectedLocation===i){
+  clearRoute();
+  selectedLocation=null;
+ }
+
+ save();
+}
+
+function getGPS(){
+ if(!navigator.geolocation){
+  alert("GPS not supported.");
+  return;
+ }
+
+ if(watchId!==null){
+  navigator.geolocation.clearWatch(watchId);
+  watchId=null;
+  alert("Live GPS Tracking stopped.");
+  return;
+ }
+
+ watchId=navigator.geolocation.watchPosition(
+ position=>{
+  currentPosition=[
+   position.coords.latitude,
+   position.coords.longitude
+  ];
+
+  if(!map)initMap();
+
+  if(gpsMarker){
+   gpsMarker.setLatLng(currentPosition);
+  }else{
+   gpsMarker=L.marker(currentPosition)
+    .addTo(map)
+    .bindPopup("📍 YOU ARE HERE");
+  }
+
+  if(!selectedLocation){
+   map.setView(currentPosition,16);
+  }
+
+  if(selectedLocation!==null &&
+     Date.now()-lastRouteTime>10000){
+   drawRoute();
+  }
+ },
+ error=>{
+  alert("GPS Permission Allow කරන්න සහ Phone Location ON කරන්න.");
+  if(watchId!==null){
+   navigator.geolocation.clearWatch(watchId);
+   watchId=null;
+  }
+ },
+ {
+  enableHighAccuracy:true,
+  maximumAge:3000,
+  timeout:20000
+ }
+ );
+
+ alert("Live GPS Tracking Started!");
+}
+
+function goToLocation(i){
+ if(!data.locations[i])return;
+
+ selectedLocation=i;
+
+ if(!currentPosition){
+  navigator.geolocation.getCurrentPosition(
+   pos=>{
+    currentPosition=[
+     pos.coords.latitude,
+     pos.coords.longitude
+    ];
+    drawRoute();
+   },
+   ()=>alert("GPS Permission Allow කරන්න."),
+   {enableHighAccuracy:true}
+  );
+ }else{
+  drawRoute();
+ }
+}
+
+async function drawRoute(){
+ if(selectedLocation===null||!currentPosition)return;
+
+ let destination=data.locations[selectedLocation];
+ if(!destination)return;
+
+ let start=currentPosition;
+ let end=[destination.lat,destination.lng];
+
+ let url=
+ `https://router.project-osrm.org/route/v1/driving/${start[1]},${start[0]};${end[1]},${end[0]}?overview=full&geometries=geojson`;
+
+ try{
+  let response=await fetch(url);
+  let result=await response.json();
+
+  if(!result.routes||!result.routes.length){
+   alert("Route not found.");
+   return;
+  }
+
+  if(routeLayer)map.removeLayer(routeLayer);
+
+  routeLayer=L.geoJSON(result.routes[0].geometry,{
+   style:{
+    color:"#ffd000",
+    weight:7,
+    opacity:0.95
+   }
+  }).addTo(map);
+
+  let km=(result.routes[0].distance/1000).toFixed(1);
+  let minutes=Math.round(result.routes[0].duration/60);
+
+  destination.distance=km;
+  destination.duration=minutes;
+
+  lastRouteTime=Date.now();
+
+  map.fitBounds(routeLayer.getBounds(),{
+   padding:[30,30]
+  });
+
+  renderLocations();
+
+ }catch(error){
+  console.log(error);
+ }
+}
+
+function clearRoute(){
+ if(routeLayer&&map){
+  map.removeLayer(routeLayer);
+ }
+
+ routeLayer=null;
+ selectedLocation=null;
+ lastRouteTime=0;
+}
+
+function stopGPS(){
+ if(watchId!==null){
+  navigator.geolocation.clearWatch(watchId);
+  watchId=null;
+ }
+}
+
 let markers=[];
 let gpsMarker=null;
 let routeLayer=null;
