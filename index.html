@@ -30,10 +30,11 @@ form{display:grid;gap:9px}.muted{color:var(--muted);font-size:13px}.entry{paddin
 #lifeMap{height:62vh;min-height:420px;border-radius:12px;border:1px solid #444;overflow:hidden;background:#111}
 .map-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
 .map-tools button{min-width:0}.map-note{font-size:12px;color:var(--muted);line-height:1.5;margin:8px 0}
-.map-search{margin:10px 0}.map-status{padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#101217;color:#e7b84b;font-size:12px;margin:8px 0}.leaflet-control-attribution{font-size:9px!important}
+.map-search{margin:10px 0}.map-status{padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:#101217;color:#e7b84b;font-size:12px;margin:8px 0}
+.leaflet-control-attribution{font-size:9px!important}
+.leaflet-tile{filter:brightness(.72) invert(1) contrast(1.12) hue-rotate(180deg) saturate(.65)}
 .lq-marker{background:#17191f;border:2px solid #e7b84b;border-radius:50% 50% 50% 8px;transform:rotate(-45deg);width:34px;height:34px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px #0009}
 .lq-marker span{transform:rotate(45deg);font-size:17px}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#17191f;color:#fff}.leaflet-popup-content{margin:12px;min-width:160px}.leaflet-popup-content button{margin-top:6px;padding:7px;font-size:12px}
-
 @media(min-width:700px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}main{padding:24px}}
 </style>
 </head>
@@ -59,7 +60,7 @@ form{display:grid;gap:9px}.muted{color:var(--muted);font-size:13px}.entry{paddin
 <div class="map-tools"><button class="secondary" onclick="clearRoute()">Route ඉවත් කරන්න</button><button class="secondary" onclick="fitAllLocations()">📌 සියලු Locations</button></div>
 <div class="map-status" id="mapStatus">Map එක සූදානම්. Map එක touch කරලා Location එකක් එකතු කරන්න.</div>
 <div id="locationList"></div>
-<p class="map-note">Map tiles: OpenStreetMap / Carto. Route calculation: OSRM. Internet සහ Location permission අවශ්‍යයි. මාර්ගවල නිරවද්‍යතාවය භාවිත කරන සිතියම් දත්ත මත රඳා පවතී.</p>
+<p class="map-note">Map tiles: OpenStreetMap. Route calculation: OSRM. Internet සහ Location permission අවශ්‍යයි. මාර්ගවල නිරවද්‍යතාවය භාවිත කරන සිතියම් දත්ත මත රඳා පවතී.</p>
 </section>
 <section class="panel" id="daily">
 <h2>DAILY TASKS</h2><p class="muted">මේ Tasks හැම දවසකම නැවත ලැබේ. එක් Task එකකට දවසකට එක් වතාවක් පමණක් XP ලැබේ.</p>
@@ -121,8 +122,6 @@ const defaultDaily=[
 const fresh=()=>({xp:0,attrs:{energy:0,love:0,health:0},paid:{energy:[],love:[],health:[]},missions:[],attributeLog:[],money:[],dailyTasks:defaultDaily.map(x=>({...x})),dailyDone:{},sleepHours:{},notifySeen:[]});
 function load(){
  try{
-  // v4 is the new map-enabled version. If it does not exist, copy the user's
-  // current v3 data first; do not reset or recalculate XP during migration.
   let raw=localStorage.getItem(KEY);
   if(!raw) raw=localStorage.getItem(CURRENT_KEY) || localStorage.getItem(OLD_KEY);
   let d=raw?JSON.parse(raw):fresh();
@@ -135,7 +134,7 @@ function load(){
    mapCenter:d.mapCenter||[7.8731,80.7718]
   };
   if(!localStorage.getItem(KEY)) localStorage.setItem(KEY,JSON.stringify(merged));
-  return merged;
+  return merged
  }catch(e){alert('පැරණි දත්ත කියවීමේ දෝෂයක්. පරණ දත්ත මකා නැත. Backup එකක් තිබේ නම් Restore කරන්න.');return fresh()}
 }
 let data=load();
@@ -216,7 +215,7 @@ function initMap(){
  if(mapReady){setTimeout(()=>map.invalidateSize(),100);return}
  if(!window.L){document.getElementById('lifeMap').innerHTML='<p style="padding:20px">Map library load වුණේ නැහැ. Internet connection එක පරීක්ෂා කරන්න.</p>';mapMessage('Map library එක load වුණේ නැහැ.');return}
  map=L.map('lifeMap',{zoomControl:true,preferCanvas:true}).setView(data.mapCenter||[7.8731,80.7718],7);
- L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:20,attribution:'&copy; OpenStreetMap &copy; CARTO'}).addTo(map);
+ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{subdomains:'abc',maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
  markerLayer=L.layerGroup().addTo(map);
  map.on('click',e=>openLocationForm(null,e.latlng.lat,e.latlng.lng));
  map.on('moveend',()=>{if(map){data.mapCenter=map.getCenter().toArray();try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}});
@@ -246,4 +245,5 @@ function clearRoute(){if(routeLayer&&map)map.removeLayer(routeLayer);routeLayer=
 
 render();checkReminders();setInterval(checkReminders,30000);
 </script>
-</body></html>
+</body>
+</html>
